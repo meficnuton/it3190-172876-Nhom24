@@ -1,0 +1,194 @@
+{
+  "n_transactions": 11426,
+  "global_rules_count": 391,
+  "global_rules_by_sentiment": {
+    "Negative": 237,
+    "Positive": 154
+  },
+  "neutral_rare_rules_count": 12,
+  "top_positive_rules": [
+    {
+      "antecedents_str": "WORD=nhiệt_tình, WORD=vui_tính",
+      "target_sentiment": "Positive",
+      "support_count": 109,
+      "support": 0.00954,
+      "confidence": 1.0,
+      "lift": 2.0248,
+      "conviction": null,
+      "kulczynski": 0.5097,
+      "imbalance_ratio": 0.9807
+    },
+    {
+      "antecedents_str": "WORD=dễ, WORD=vui_tính",
+      "target_sentiment": "Positive",
+      "support_count": 93,
+      "support": 0.008139,
+      "confidence": 1.0,
+      "lift": 2.0248,
+      "conviction": null,
+      "kulczynski": 0.5082,
+      "imbalance_ratio": 0.9835
+    },
+    {
+      "antecedents_str": "WORD=dễ, WORD=nhiệt_tình",
+      "target_sentiment": "Positive",
+      "support_count": 333,
+      "support": 0.029144,
+      "confidence": 0.997006,
+      "lift": 2.0187,
+      "conviction": 169.0462,
+      "kulczynski": 0.528,
+      "imbalance_ratio": 0.9406
+    }
+  ],
+  "top_negative_rules": [
+    {
+      "antecedents_str": "TOPIC=Facility, WORD=cần",
+      "target_sentiment": "Negative",
+      "support_count": 99,
+      "support": 0.008664,
+      "confidence": 1.0,
+      "lift": 2.1457,
+      "conviction": null,
+      "kulczynski": 0.5093,
+      "imbalance_ratio": 0.9814
+    },
+    {
+      "antecedents_str": "WORD=môn_học, WORD=nên",
+      "target_sentiment": "Negative",
+      "support_count": 130,
+      "support": 0.011378,
+      "confidence": 0.992366,
+      "lift": 2.1293,
+      "conviction": 69.9485,
+      "kulczynski": 0.5084,
+      "imbalance_ratio": 0.9752
+    },
+    {
+      "antecedents_str": "TOPIC=Curriculum, WORD=cần",
+      "target_sentiment": "Negative",
+      "support_count": 334,
+      "support": 0.029232,
+      "confidence": 0.991098,
+      "lift": 2.1266,
+      "conviction": 59.9812,
+      "kulczynski": 0.5269,
+      "imbalance_ratio": 0.9362
+    }
+  ],
+  "top_neutral_rules": [
+    {
+      "antecedents_str": "TOPIC=Others, WORD=có, WORD=ý_kiến",
+      "target_sentiment": "Neutral",
+      "support_count": 17,
+      "support": 0.001488,
+      "confidence": 0.944444,
+      "lift": 23.5616,
+      "conviction": 17.2785,
+      "kulczynski": 0.4908,
+      "imbalance_ratio": 0.9586
+    },
+    {
+      "antecedents_str": "TOPIC=Others, WORD=không, WORD=ý_kiến",
+      "target_sentiment": "Neutral",
+      "support_count": 21,
+      "support": 0.001838,
+      "confidence": 0.913043,
+      "lift": 22.7782,
+      "conviction": 11.039,
+      "kulczynski": 0.4794,
+      "imbalance_ratio": 0.9457
+    },
+    {
+      "antecedents_str": "TOPIC=Others, WORD=có, WORD=không",
+      "target_sentiment": "Neutral",
+      "support_count": 42,
+      "support": 0.003676,
+      "confidence": 0.875,
+      "lift": 21.8291,
+      "conviction": 7.6793,
+      "kulczynski": 0.4834,
+      "imbalance_ratio": 0.8836
+    },
+    {
+      "antecedents_str": "TOPIC=Others, WORD=ý_kiến",
+      "target_sentiment": "Neutral",
+      "support_count": 23,
+      "support": 0.002013,
+      "confidence": 0.793103,
+      "lift": 19.786,
+      "conviction": 4.6396,
+      "kulczynski": 0.4217,
+      "imbalance_ratio": 0.9246
+    },
+    {
+      "antecedents_str": "TOPIC=Others, WORD=có, WORD=gì",
+      "target_sentiment": "Neutral",
+      "support_count": 20,
+      "support": 0.00175,
+      "confidence": 0.769231,
+      "lift": 19.1905,
+      "conviction": 4.1596,
+      "kulczynski": 0.4064,
+      "imbalance_ratio": 0.931
+    }
+  ],
+  "lsa_explained_variance_pct": 18.31,
+  "kmeans_k4": {
+    "method": "Spherical K-Means (L2 Normalizer ~ Cosine)",
+    "sentiment_purity": 0.7751,
+    "euclidean_sentiment_purity": 0.7157,
+    "bisecting_sentiment_purity": 0.7704,
+    "sentiment_zeror": 0.4939,
+    "topic_purity": 0.7147,
+    "topic_zeror": 0.7147,
+    "spherical_k6_topic_purity": 0.749
+  },
+  "clustering_comparison": [
+    {
+      "K": 2,
+      "Euc Sent Purity": 0.5465,
+      "Sph Sent Purity": 0.7709,
+      "Euc Topic Purity": 0.7147,
+      "Sph Topic Purity": 0.7147,
+      "Sph Sent NMI": 0.2593,
+      "Sph Sil (Cos)": 0.081
+    },
+    {
+      "K": 3,
+      "Euc Sent Purity": 0.7172,
+      "Sph Sent Purity": 0.7708,
+      "Euc Topic Purity": 0.7147,
+      "Sph Topic Purity": 0.7147,
+      "Sph Sent NMI": 0.23,
+      "Sph Sil (Cos)": 0.0815
+    },
+    {
+      "K": 4,
+      "Euc Sent Purity": 0.7157,
+      "Sph Sent Purity": 0.7751,
+      "Euc Topic Purity": 0.7147,
+      "Sph Topic Purity": 0.7147,
+      "Sph Sent NMI": 0.2092,
+      "Sph Sil (Cos)": 0.0752
+    },
+    {
+      "K": 5,
+      "Euc Sent Purity": 0.7051,
+      "Sph Sent Purity": 0.7555,
+      "Euc Topic Purity": 0.7147,
+      "Sph Topic Purity": 0.7368,
+      "Sph Sent NMI": 0.168,
+      "Sph Sil (Cos)": 0.0871
+    },
+    {
+      "K": 6,
+      "Euc Sent Purity": 0.7163,
+      "Sph Sent Purity": 0.7518,
+      "Euc Topic Purity": 0.7147,
+      "Sph Topic Purity": 0.749,
+      "Sph Sent NMI": 0.1561,
+      "Sph Sil (Cos)": 0.1005
+    }
+  ]
+}
