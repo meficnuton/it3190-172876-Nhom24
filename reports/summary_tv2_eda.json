@@ -1,0 +1,136 @@
+{
+  "dataset_summary": {
+    "total_samples": 16175,
+    "splits": {
+      "train": {
+        "n": 11426,
+        "negative_pct": 46.6,
+        "neutral_pct": 4.01,
+        "positive_pct": 49.39,
+        "neutral_count": 458
+      },
+      "validation": {
+        "n": 1583,
+        "negative_pct": 44.54,
+        "neutral_pct": 4.61,
+        "positive_pct": 50.85,
+        "neutral_count": 73
+      },
+      "test": {
+        "n": 3166,
+        "negative_pct": 44.5,
+        "neutral_pct": 5.27,
+        "positive_pct": 50.22,
+        "neutral_count": 167
+      }
+    },
+    "neutral_relative_shift_pct": 31.42,
+    "chi2_topic_sentiment": 2833.17,
+    "cramers_v": 0.3521,
+    "facility_negative_pct": 95.37,
+    "others_neutral_pct": 28.65,
+    "length_stats": {
+      "q1": 8.0,
+      "median": 11.0,
+      "q3": 17.0,
+      "iqr_upper": 30.5,
+      "n_outliers": 755,
+      "outlier_pct": 6.61,
+      "short_1_5_pct": 8.63
+    }
+  },
+  "ablation_protocol": "Stratified 5-Fold CV on Train (n=11,426; 458 Neutral; zero contact with Validation/Test)",
+  "full_ml_beats_raw_folds": 5,
+  "ablation_results": [
+    {
+      "Cấp độ": "1. Raw (sentence gốc)",
+      "CV5 Macro-F1": 0.7197,
+      "CV5 Std": 0.0072,
+      "CV5 Weighted-F1": 0.8878,
+      "CV5 Accuracy": 0.8803,
+      "F1 (Neg)": 0.9016,
+      "F1 (Neu)": 0.3381,
+      "F1 (Pos)": 0.9194,
+      "Lệch vs Raw": 0.0
+    },
+    {
+      "Cấp độ": "2. Normalized (Chưa tách từ)",
+      "CV5 Macro-F1": 0.7202,
+      "CV5 Std": 0.0079,
+      "CV5 Weighted-F1": 0.8876,
+      "CV5 Accuracy": 0.8801,
+      "F1 (Neg)": 0.9013,
+      "F1 (Neu)": 0.3401,
+      "F1 (Pos)": 0.9191,
+      "Lệch vs Raw": 0.0005
+    },
+    {
+      "Cấp độ": "3. Full ML Pipeline (text_for_ml)",
+      "CV5 Macro-F1": 0.7254,
+      "CV5 Std": 0.0105,
+      "CV5 Weighted-F1": 0.8908,
+      "CV5 Accuracy": 0.8839,
+      "F1 (Neg)": 0.9067,
+      "F1 (Neu)": 0.3499,
+      "F1 (Pos)": 0.9197,
+      "Lệch vs Raw": 0.0057
+    },
+    {
+      "Cấp độ": "4. Mining Text (text_for_mining)",
+      "CV5 Macro-F1": 0.722,
+      "CV5 Std": 0.0077,
+      "CV5 Weighted-F1": 0.8903,
+      "CV5 Accuracy": 0.8834,
+      "F1 (Neg)": 0.9047,
+      "F1 (Neu)": 0.3398,
+      "F1 (Pos)": 0.9214,
+      "Lệch vs Raw": 0.0023
+    },
+    {
+      "Cấp độ": "5. Broken Stopwords (Xóa phủ định)",
+      "CV5 Macro-F1": 0.6745,
+      "CV5 Std": 0.0066,
+      "CV5 Weighted-F1": 0.8397,
+      "CV5 Accuracy": 0.8325,
+      "F1 (Neg)": 0.8498,
+      "F1 (Neu)": 0.2998,
+      "F1 (Pos)": 0.874,
+      "Lệch vs Raw": -0.0452
+    }
+  ],
+  "flipped_count_broken_stopwords": 584,
+  "flipped_examples": [
+    {
+      "train_idx": 1228,
+      "Câu gốc": "chưa hiệu quả .",
+      "Sau xóa phủ định": "hiệu_quả",
+      "Nhãn thật": "Negative",
+      "ML chuẩn (OOF)": "Negative",
+      "Xóa phủ định (OOF)": "Positive"
+    },
+    {
+      "train_idx": 8608,
+      "Câu gốc": "không đúng giờ .",
+      "Sau xóa phủ định": "đúng giờ",
+      "Nhãn thật": "Negative",
+      "ML chuẩn (OOF)": "Negative",
+      "Xóa phủ định (OOF)": "Positive"
+    },
+    {
+      "train_idx": 8911,
+      "Câu gốc": "chưa thực sự tốt .",
+      "Sau xóa phủ định": "thực_sự tốt",
+      "Nhãn thật": "Negative",
+      "ML chuẩn (OOF)": "Negative",
+      "Xóa phủ định (OOF)": "Positive"
+    },
+    {
+      "train_idx": 10978,
+      "Câu gốc": "phát âm không tốt .",
+      "Sau xóa phủ định": "phát_âm tốt",
+      "Nhãn thật": "Negative",
+      "ML chuẩn (OOF)": "Negative",
+      "Xóa phủ định (OOF)": "Positive"
+    }
+  ]
+}
