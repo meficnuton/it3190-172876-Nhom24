@@ -1,0 +1,107 @@
+\section{Cơ sở Lý thuyết NLP và Các Kỹ thuật Bổ trợ ngoài Giáo trình}
+
+Các thuật toán học máy và khai phá dữ liệu nền tảng trong đồ án (Naive Bayes, Logistic Regression, SVM, Decision Tree, Bagging/Random Forest, Gradient Boosting, MLP, FP-Growth và K-Means) đều thuộc nội dung chuẩn của học phần IT3190~\cite{han2011} nên báo cáo không nhắc lại định nghĩa giáo trình. Tuy nhiên, để xử lý hiệu quả bài toán \textbf{phân tích cảm xúc văn bản tiếng Việt mất cân bằng lớp}, hệ thống sử dụng nhiều kiến thức chuyên sâu về \textbf{Xử lý Ngôn ngữ Tự nhiên (NLP)}, biểu diễn vector văn bản, hình học không gian thưa, ánh xạ nhân cộng tính và giải thích mô hình. Phần này hệ thống hóa súc tích cơ sở lý thuyết của các kỹ thuật đó trước khi đi vào thực nghiệm.
+
+\subsection{Xử lý ngôn ngữ tự nhiên tiếng Việt (Vietnamese NLP)}
+
+\subsubsection{Chuẩn hóa Unicode và nhiễu văn bản đặc thù}
+Trong tiếng Việt, cùng một ký tự có dấu có thể được mã hóa theo hai chuẩn Unicode khác nhau: \textbf{NFC} (\textit{Normalization Form C} -- ký tự dựng sẵn, 1 điểm mã duy nhất cho \textit{``ệ''}) và \textbf{NFD} (\textit{Normalization Form D} -- ký tự tổ hợp gồm \textit{``e''} cộng dấu mũ và dấu nặng). Dù hiển thị hoàn toàn giống nhau với mắt người, hai chuỗi khác chuẩn mã hóa sẽ bị từ điển học máy coi là hai từ vựng tách biệt, gây phân mảnh đặc trưng. Do đó, chuẩn hóa toàn bộ văn bản đầu vào về \textbf{Unicode NFC} là bước tiên quyết trong NLP tiếng Việt.
+
+Bên cạnh đó, văn bản thu thập từ khảo sát sinh viên chứa nhiều dạng nhiễu phi chuẩn: mã ẩn danh (\code{wzjwz*}), ký hiệu cảm xúc dạng văn bản (\code{colonsmile}, \code{colonsad}), từ viết tắt (\textit{teencode}) và dấu câu nối liền số/URL (\code{9dot5}, \code{turnitindotcom}). Việc giải mã emoticon về biểu đạt ngữ nghĩa tiếng Việt giúp bảo toàn tín hiệu cảm xúc thay vì xóa bỏ mù quáng như nhiễu ký tự thông thường.
+
+\subsubsection{Đặc thù hình thái học và bài toán tách từ tiếng Việt (Word Segmentation)}
+Khác với tiếng Anh (nơi khoảng trắng phân tách ranh giới từ), khoảng trắng trong tiếng Việt phân tách các \textbf{âm tiết} (\textit{syllable} hay \textit{tiếng}), trong khi đơn vị mang nghĩa hoàn chỉnh thường là \textbf{từ ghép đa âm tiết}~\cite{jurafsky}. Chẳng hạn, cụm \textit{``nhiệt tình''}, \textit{``máy chiếu''} hay \textit{``dễ hiểu''} nếu chỉ tách theo khoảng trắng sẽ bị cắt rời thành các âm tiết đơn lẻ (\code{nhiệt}, \code{tình}, \code{máy}, \code{chiếu}), làm mất nghĩa gốc hoặc gây nhiễu ngữ cảnh.
+
+Về mặt lý thuyết, tách từ tiếng Việt được mô hình hóa như một bài toán \textbf{gán nhãn chuỗi} (\textit{sequence labeling}): với chuỗi âm tiết đầu vào $s = (s_1, s_2, \dots, s_m)$, mô hình gán cho mỗi âm tiết $s_i$ nhãn $y_i \in \{\text{B\_W}, \text{I\_W}\}$ (bắt đầu một từ mới hoặc nối tiếp từ trước đó bằng dấu gạch dưới \code{\_}). Thư viện \code{PyVi} (\code{ViTokenizer}) sử dụng mô hình tuyến tính phân biệt theo ngữ cảnh chuỗi (Conditional Random Fields / Linear-chain model), trích xuất các đặc trưng ngữ cảnh lân cận ($s_{i-1}, s_i, s_{i+1}$, chữ hoa và \textbf{dấu câu ngắt mệnh đề}). Hệ quả kỹ thuật trực tiếp từ cơ chế này là \textbf{phải thực hiện tách từ trước khi xóa dấu câu}: nếu xóa dấu phẩy, dấu chấm trước, hai âm tiết thuộc hai vế câu khác nhau có thể bị ghép nhầm thành một từ vô nghĩa.
+
+\subsubsection{Từ dừng (Stopwords) và phạm vi phủ định (Negation Scope)}
+Trong truy hồi thông tin cổ điển, loại bỏ từ dừng (\textit{stopwords} -- những hư từ có tần suất cao nhưng ít mang thông tin phân biệt chủ đề như \textit{``và'', ``của'', ``là''}) giúp giảm nhiễu từ vựng~\cite{manning2008}. Tuy nhiên, trong \textbf{phân tích cảm xúc}, các từ phủ định (\textit{``không'', ``chưa'', ``chẳng'', ``thiếu''}) và phó từ mức độ (\textit{``rất'', ``quá'', ``hơi''}) đóng vai trò \textbf{đảo ngược hoặc điều biến cực tính} (\textit{valence shifters}) trên toàn bộ cụm từ đi sau chúng (\textit{negation scope}). Việc áp dụng danh sách stopwords tổng quát chứa từ phủ định sẽ xóa mất dấu phủ định và lật ngược nhãn cảm xúc của câu (ví dụ \textit{``chưa hiệu quả''} $\to$ \code{hiệu\_quả}). Do đó, hệ thống cần tách riêng nhánh giữ nguyên từ cho phân loại và nhánh chỉ lọc hư từ loãng (nhưng bảo toàn tuyệt đối phủ định) cho khai phá luật.
+
+\subsection{Biểu diễn văn bản số học (Text Representation)}
+
+Các mô hình học máy chỉ xử lý được đầu vào dạng vector số học $\mathbf{x} \in \mathbb{R}^d$. Ba lớp phương pháp biểu diễn văn bản trọng yếu được đối chứng trong đồ án bao gồm:
+
+\subsubsection{Mô hình Túi từ (Bag-of-Words) và \texorpdfstring{$n$}{n}-gram}
+Mô hình Bag-of-Words (BoW) ánh xạ mỗi văn bản $d$ trong tập dữ liệu gồm $N$ văn bản và từ điển kích thước $|V|$ thành vector tần suất $\mathbf{c}(d) \in \mathbb{R}^{|V|}$ với thành phần $c_t(d) = \text{tf}(t, d)$ là số lần từ $t$ xuất hiện trong $d$. Nhược điểm cố hữu của BoW bậc 1 (\textit{unigram}) là bỏ qua hoàn toàn trật tự từ. Mở rộng sang \textbf{$n$-gram} (cụ thể là kết hợp unigram và bigram, ký hiệu $(1,2)$-gram) bổ sung các cặp từ liên tiếp $(w_i, w_{i+1})$ vào từ điển, cho phép mô hình tuyến tính nắm bắt trực tiếp các cụm phủ định và ngữ cảnh cục bộ như \code{không tốt}, \code{không có}, \code{rất nhiệt\_tình}~\cite{jurafsky}.
+
+\subsubsection{Trọng số TF-IDF và chuẩn hóa \texorpdfstring{$L_2$}{L2}}
+Tần suất thô BoW dễ bị chi phối bởi những từ xuất hiện ở hầu hết mọi câu phản hồi (như \code{giảng\_viên}, \code{môn\_học}, \code{sinh\_viên}). Phương pháp \textbf{TF-IDF} (\textit{Term Frequency -- Inverse Document Frequency})~\cite{manning2008} cân bằng tầm quan trọng cục bộ của từ $t$ trong câu $d$ với độ đặc thù toàn cục của từ đó trên toàn bộ tập huấn luyện $N$ câu. Theo công thức làm trơn (\textit{smooth IDF}) chuẩn trong \code{scikit-learn}:
+\begin{equation}
+  \text{idf}(t) = \ln\!\left(\frac{1 + N}{1 + \text{df}(t)}\right) + 1, \qquad
+  w_{t,d} = \text{tf}(t, d) \cdot \text{idf}(t),
+  \label{eq:tfidf}
+\end{equation}
+trong đó $\text{df}(t)$ là số văn bản chứa từ $t$. Để loại bỏ thiên lệch do câu dài có tổng trọng số lớn hơn câu ngắn, mỗi vector văn bản $\mathbf{w}_d$ được chiếu lên mặt cầu đơn vị bằng chuẩn hóa $L_2$:
+\begin{equation}
+  \hat{\mathbf{x}}_d = \frac{\mathbf{w}_d}{\|\mathbf{w}_d\|_2} = \frac{\mathbf{w}_d}{\sqrt{\sum_{t \in V} w_{t,d}^2}}.
+  \label{eq:l2norm}
+\end{equation}
+
+\subsubsection{Biểu diễn dày: LSA (TruncatedSVD) và Word2Vec}
+Do ma trận TF-IDF có số chiều rất lớn ($20\text{k}$--$25\text{k}$) và độ thưa trên $99\%$, hai hướng biểu diễn vector dày (\textit{dense representation}) thường được cân nhắc trong NLP:
+\begin{itemize}
+  \item \textbf{Phân tích ngữ nghĩa ẩn (LSA -- Latent Semantic Analysis):} Áp dụng phân rã giá trị kỳ dị cắt cụt (\textit{Truncated SVD}) trực tiếp trên ma trận TF-IDF thưa $X \in \mathbb{R}^{N \times |V|}$ để tìm xấp xỉ hạng $k$ tốt nhất theo chuẩn Frobenius:
+  \begin{equation}
+    X \approx U_k \Sigma_k V_k^\top, \qquad Z_{\text{LSA}} = U_k \Sigma_k \in \mathbb{R}^{N \times k}.
+    \label{eq:lsa}
+  \end{equation}
+  Khác với PCA (phải trừ vector trung bình khiến ma trận thưa biến thành dày và tràn bộ nhớ), TruncatedSVD vận hành trực tiếp trên cấu trúc thưa để gom các từ đồng nghĩa vào cùng trục khái niệm ẩn.
+  \item \textbf{Word2Vec (Skip-gram / CBOW):} Dựa trên \textit{giả thuyết phân bố} (các từ xuất hiện trong ngữ cảnh giống nhau có nghĩa gần nhau), Word2Vec~\cite{mikolov2013} học ánh xạ mỗi từ $w$ sang một vector dày $\mathbf{e}_w \in \mathbb{R}^{d}$ ($d \ll |V|$) bằng cách tối ưu xác suất dự đoán từ ngữ cảnh. Để biểu diễn cả câu $d = (w_1, \dots, w_L)$ cho mô hình học máy cổ điển, phương pháp phổ biến là lấy trung bình vector từ (\textit{Mean Pooling}): $\mathbf{v}_d = \frac{1}{L}\sum_{i=1}^{L} \mathbf{e}_{w_i}$. Tuy nhiên, với các bộ dữ liệu miền hẹp kích thước vừa như UIT-VSFC ($\approx 11\text{k}$ câu ngắn), phép nén hạng thấp của LSA và phép lấy trung bình của Word2Vec dễ làm nhòa tín hiệu của các từ khóa cảm xúc xuất hiện ít.
+\end{itemize}
+
+\subsection{Hình học Cosine, Độ đo Khai phá Lớp hiếm và Trực quan hóa t-SNE}
+
+\subsubsection{Hình học Cosine và Spherical K-Means trên văn bản}
+Trong không gian văn bản nhiều chiều thưa, khoảng cách Euclid chuẩn không nhạy cảm tốt với hướng nội dung mà dễ bị méo bởi độ dài văn bản. Thước đo chuẩn trong NLP là \textbf{độ tương đồng Cosine}: $\cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u}^\top \mathbf{v}}{\|\mathbf{u}\|_2 \|\mathbf{v}\|_2}$. Khi mọi vector sau LSA được chuẩn hóa $L_2$ ($\|\hat{\mathbf{u}}\|_2 = \|\hat{\mathbf{v}}\|_2 = 1$), khoảng cách Euclid bình phương trở thành hàm đơn điệu trực tiếp của khoảng cách Cosine:
+\begin{equation}
+  \|\hat{\mathbf{u}} - \hat{\mathbf{v}}\|_2^2 = \|\hat{\mathbf{u}}\|_2^2 + \|\hat{\mathbf{v}}\|_2^2 - 2\hat{\mathbf{u}}^\top \hat{\mathbf{v}} = 2\bigl(1 - \cos(\hat{\mathbf{u}}, \hat{\mathbf{v}})\bigr).
+  \label{eq:spherical}
+\end{equation}
+Nhờ đồng nhất thức~\eqref{eq:spherical}, việc chạy K-Means trên vector đã chuẩn hóa $L_2$ tương đương với \textbf{Spherical K-Means}~\cite{dhillon2001}, gom cụm câu phản hồi dựa trên góc định hướng ngữ nghĩa thay vì biên độ vector.
+
+\subsubsection{Độ đo thẩm định luật kết hợp chống lệch lớp (Null-invariant Measures)}
+Ngoài ba độ đo giáo trình (Support, Confidence, Lift), khi lớp đích cực hiếm như Neutral ($P(B) = 4.01\%$), Lift dễ cho giá trị cao ảo hoặc nhạy cảm với tổng số giao dịch không chứa cả hai vế (\textit{null transactions}). Đồ án bổ sung ba độ đo thẩm định chuẩn trong khai phá mẫu~\cite{wu2010}:
+\begin{equation}
+  \text{Conv}(A \Rightarrow B) = \frac{1 - P(B)}{1 - \text{Conf}(A \Rightarrow B)}, \qquad
+  \text{Kulc}(A, B) = \frac{1}{2}\bigl[P(B \mid A) + P(A \mid B)\bigr],
+  \label{eq:mining_measures}
+\end{equation}
+cùng \textbf{Imbalance Ratio} $\text{IR}(A, B) = \frac{|P(A) - P(B)|}{P(A) + P(B) - P(A \cap B)} \in [0, 1]$. Trong đó, \textbf{Conviction} đo mức độ phụ thuộc có hướng (bằng $\infty$ khi luật đúng tuyệt đối 100\%); \textbf{Kulczynski} là độ đo bất biến với giao dịch rỗng (\textit{null-invariant}), giúp thẩm định độ gắn kết thực chất ngay cả khi vế $A$ và $B$ chênh lệch tần suất lớn (IR gần 1).
+
+\subsubsection{Trực quan hóa phi tuyến bằng t-SNE}
+Thuật toán \textbf{t-SNE} (\textit{t-Distributed Stochastic Neighbor Embedding}) chuyển đổi khoảng cách giữa các cặp điểm trong không gian nhiều chiều thành xác suất tương đồng Gaussian $p_{j|i}$, rồi tìm tọa độ 2D sao cho phân bố xác suất lân cận theo đuôi nặng Student-$t$ ($q_{ij}$) tối thiểu hóa phân kỳ Kullback--Leibler $\text{KL}(P \| Q)$. Đặc tính đuôi nặng giúp tách cụm cục bộ trực quan, nhưng khoảng cách toàn cục và kích thước cụm trên hình 2D không mang ý nghĩa định lượng; do đó t-SNE chỉ dùng để quan sát cấu trúc lân cận chứ không dùng làm đặc trưng đầu vào cho mô hình phân loại.
+
+\subsection{Kỹ thuật Nâng cao: Mở rộng Nhân \texorpdfstring{$\chi^2$}{Chi-square}, Cân bằng Lớp và Giải thích LIME}
+
+\subsubsection{Chọn lọc đặc trưng \texorpdfstring{$\chi^2$}{Chi-square} và Ánh xạ nhân \texorpdfstring{$\chi^2$}{Chi-square} cộng tính (AdditiveChi2Sampler)}
+Với các mô hình nhạy cảm với số chiều thưa như Random Forest hay MLP, kiểm định \textbf{Chi-Square ($\chi^2$)}~\cite{yang1997} đo mức độ phụ thuộc thống kê giữa sự xuất hiện của từ $t$ và nhãn lớp $c$ để giữ lại $K$ đặc trưng giàu thông tin nhất (\code{SelectKBest(chi2, k=3000)}).
+
+Đối với các mô hình tuyến tính (Logistic Regression, LinearSVM), nhân phi tuyến RBF trên 25.000 chiều rất tốn chi phí tính toán $O(N^2)$. Với dữ liệu tần suất/histogram không âm như TF-IDF, \textbf{nhân $\chi^2$ cộng tính} (\textit{Additive $\chi^2$ Kernel}) $k_{\chi^2}(x, y) = \frac{2xy}{x + y}$ phản ánh độ tương đồng phân bố từ vựng tốt hơn tích vô hướng tuyến tính thông thường (nhờ giảm trọng số các từ có giá trị quá lớn và khuếch đại tín hiệu các từ khóa hiếm). Phương pháp của Vedaldi và Zisserman~\cite{vedaldi2012} (\code{AdditiveChi2Sampler}) biến đổi tường minh mỗi tọa độ không âm $x_j$ thành $(2s + 1)$ tọa độ mới sao cho $\langle \Psi(\mathbf{x}), \Psi(\mathbf{y}) \rangle \approx \sum_j \frac{2 x_j y_j}{x_j + y_j}$. Nhờ đó, mô hình tuyến tính học được ranh giới quyết định phi tuyến của nhân $\chi^2$ mà vẫn giữ nguyên độ phức tạp tuyến tính $O(\text{nnz})$.
+
+\subsubsection{Hiệu chỉnh xác suất Platt Scaling cho SVM}
+Máy vector hỗ trợ tuyến tính (\code{LinearSVC}) chỉ xuất ra giá trị hàm quyết định không bị chặn $f(\mathbf{x}) = \mathbf{w}^\top \mathbf{x} + b$ (tỷ lệ với khoảng cách đến siêu phẳng lề), không phải xác suất hậu nghiệm. \textbf{Platt Scaling}~\cite{platt1999} (\code{CalibratedClassifierCV}) khớp thêm một hàm hồi quy logistic (sigmoid) trên đầu ra out-of-fold của SVM:
+\begin{equation}
+  P(y = 1 \mid f) = \frac{1}{1 + \exp(A f + B)},
+  \label{eq:platt}
+\end{equation}
+với hai tham số $(A, B)$ tối ưu theo cực đại hợp lý. Bước hiệu chỉnh này giúp thu được phân bố xác suất tin cậy cho cả 3 lớp, phục vụ hiển thị trên Web Demo và tổ hợp phiếu mềm (\textit{Soft Voting}).
+
+\subsubsection{Xử lý mất cân bằng lớp: Macro-F1, Trọng số làm dịu và SMOTE}
+Khi lớp thiểu số chỉ chiếm $4.01\%$, \textbf{Macro-F1} -- trung bình cộng không trọng số của $F_1$ trên cả $K=3$ lớp ($\text{Macro-F1} = \frac{1}{K}\sum_{c=1}^{K} F_{1,c}$) -- đóng vai trò thước đo chính vì gán tầm quan trọng ngang nhau cho mọi lớp. Để ép mô hình chú ý đến lớp hiếm trong hàm mất mát, có hai hướng tiếp cận chính:
+\begin{itemize}
+  \item \textbf{Trọng số nhạy chi phí (Class Weight và Dampened Weight):} Trọng số cân bằng chuẩn gán $w_c = \frac{N}{K \cdot N_c}$ (với UIT-VSFC, lớp Neutral bị nhân hệ số $\approx 8.3\times$). Tuy nhiên, trong Gradient Boosting bậc hai (XGBoost), việc phóng đại trọng số quá mạnh làm bùng nổ gradient và hessian ở các lá cây nhỏ, gây nhiều dự đoán dương giả. Giải pháp \textbf{trọng số làm dịu căn bậc hai} (\textit{Dampened Weight}):
+  \begin{equation}
+    w_c^{\text{damp}} = \sqrt{\frac{N}{K \cdot N_c}} \approx 2.88\times \quad (\text{với lớp Neutral})
+    \label{eq:dampened}
+  \end{equation}
+  giúp cân bằng tối ưu giữa khả năng phát hiện lớp hiếm (Recall) và độ chính xác dự đoán (Precision).
+  \item \textbf{Sinh mẫu nhân tạo SMOTE}~\cite{chawla2002}: Tạo mẫu lớp thiểu số mới bằng nội suy tuyến tính $\tilde{\mathbf{x}} = \mathbf{x}_i + \lambda(\mathbf{x}_{nn} - \mathbf{x}_i)$ với $\lambda \sim \mathcal{U}(0,1)$. Trên không gian TF-IDF 25.000 chiều cực thưa, tổ hợp lồi của hai câu ngắn khác chủ đề thường tạo ra các vector lai không tự nhiên về ngữ nghĩa, dễ làm mờ biên phân loại.
+\end{itemize}
+
+\subsubsection{Giải thích mô hình cục bộ không phụ thuộc kiến trúc (LIME)}
+Với các mô hình phức tạp hoặc phi tuyến như XGBoost và MLP, ta không thể đọc trực tiếp hệ số trọng số từ vựng như hồi quy tuyến tính. \textbf{LIME} (\textit{Local Interpretable Model-agnostic Explanations})~\cite{lime} giải thích dự đoán của mô hình hộp đen $f$ tại một câu cụ thể $x$ bằng cách: (1) sinh tập mẫu lân cận $z'$ bằng cách bật/tắt ngẫu nhiên từng token trong $x$; (2) lấy xác suất dự đoán $f(z)$ trên các câu bị gây nhiễu; và (3) khớp một mô hình tuyến tính thưa $g \in G$ ngay quanh $x$ với trọng số lân cận $\pi_x(z)$:
+\begin{equation}
+  \xi(x) = \arg\min_{g \in G} \mathcal{L}\bigl(f, g, \pi_x\bigr) + \Omega(g).
+  \label{eq:lime}
+\end{equation}
+Hệ số hồi quy của $g$ biểu thị mức độ đóng góp dương hoặc âm của từng từ vào nhãn dự đoán. Trong tiếng Việt, vì từ ghép được nối bằng dấu gạch dưới (\code{nhiệt\_tình}, \code{máy\_chiếu}), LIME bắt buộc phải cấu hình bộ tách theo khoảng trắng (\code{split\_expression=r'\textbackslash s+'}) để quá trình gây nhiễu tắt/bật trọn vẹn từng từ ghép thay vì cắt đôi âm tiết.
