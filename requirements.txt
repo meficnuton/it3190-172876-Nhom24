@@ -1,0 +1,45 @@
+# =====================================================================
+# Môi trường chuẩn cho toàn bộ nhóm (Python 3.11):
+#   python -m venv .venv
+#   .venv\Scripts\activate
+#   pip install -r requirements.txt
+# =====================================================================
+
+# Core Data & Scientific Computing
+numpy>=1.26.0,<2.2.0
+pandas>=2.1.0,<3.0.0
+pyarrow>=15.0.0
+scipy>=1.11.0
+tqdm>=4.66.0
+
+# Dataset & Vietnamese NLP (Tải dữ liệu UIT-VSFC & tách từ tiếng Việt)
+datasets>=2.19.0
+huggingface-hub>=0.23.0
+pyvi>=0.1.1
+
+# Classical Machine Learning, Ensemble, Neural Network (MLP) & Data Mining
+scikit-learn>=1.4.0
+imbalanced-learn>=0.12.0
+xgboost>=2.0.3
+gensim>=4.3.2
+mlxtend>=0.23.0
+joblib>=1.4.0
+
+# Explainable AI (XAI), Visualization & Demo App
+lime>=0.2.0.1
+matplotlib>=3.8.0
+seaborn>=0.13.2
+Pillow>=10.2.0
+wordcloud>=1.9.3
+streamlit>=1.35.0
+
+# Jupyter Execution & Automated Testing
+jupyter>=1.0.0
+ipykernel>=6.29.0
+nbclient>=0.10.0
+nbconvert>=7.16.0
+pytest>=8.0.0
+
+# Final Report (.docx) & Presentation Slide (.pptx) Generation
+python-docx>=1.1.0
+python-pptx>=1.0.0

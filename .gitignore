@@ -1,0 +1,32 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Large model checkpoints & raw cache (keep git lightweight!)
+models/*.pt
+models/*.pth
+models/*.bin
+models/*.safetensors
+models/*.joblib
+models/*.pkl
+models/phobert_finetuned/
+!models/.gitkeep
+
+# Raw data cache (processed parquet is small enough to share or regenerate via 1 command)
+data/raw/*.arrow
+data/raw/cache/
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!results/.gitkeep
+!reports/figures/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
