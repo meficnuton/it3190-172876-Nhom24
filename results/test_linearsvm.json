@@ -1,0 +1,57 @@
+{
+    "model_name": "LinearSVM_TFIDF_Chi2_Calibrated_TV4",
+    "model_file_name": "linearsvm",
+    "member_name": "TV4",
+    "split": "test",
+    "notes": "TF-IDF (1,2)-gram, max_features=15000, AdditiveChi2Sampler(sample_steps=2), LinearSVC C=0.5, class_weight={0:1.0, 1:4.5, 2:1.0}, Platt Scaling (CalibratedClassifierCV, cv=3)",
+    "n_samples": 3166,
+    "labels": {
+        "0": "Negative",
+        "1": "Neutral",
+        "2": "Positive"
+    },
+    "metrics": {
+        "accuracy": 0.8967150979153506,
+        "macro_f1": 0.6993800620655347,
+        "weighted_f1": 0.8834812644564605,
+        "per_class": {
+            "Negative": {
+                "precision": 0.8798955613577023,
+                "recall": 0.9567068843151171,
+                "f1_score": 0.916695001700102,
+                "support": 1409
+            },
+            "Neutral": {
+                "precision": 0.6923076923076923,
+                "recall": 0.16167664670658682,
+                "f1_score": 0.2621359223300971,
+                "support": 167
+            },
+            "Positive": {
+                "precision": 0.9178683385579938,
+                "recall": 0.9207547169811321,
+                "f1_score": 0.9193092621664051,
+                "support": 1590
+            }
+        },
+        "neutral_f1": 0.2621359223300971,
+        "neutral_recall": 0.16167664670658682
+    },
+    "confusion_matrix": [
+        [
+            1348,
+            3,
+            58
+        ],
+        [
+            67,
+            27,
+            73
+        ],
+        [
+            117,
+            9,
+            1464
+        ]
+    ]
+}

@@ -1,0 +1,57 @@
+{
+    "model_name": "MultinomialNB_TFIDF_TV4",
+    "model_file_name": "multinomialnb",
+    "member_name": "TV4",
+    "split": "validation",
+    "notes": "TF-IDF (1,2)-gram, max_features=15000, alpha=0.01, fit_prior=False",
+    "n_samples": 1583,
+    "labels": {
+        "0": "Negative",
+        "1": "Neutral",
+        "2": "Positive"
+    },
+    "metrics": {
+        "accuracy": 0.881238155401137,
+        "macro_f1": 0.7525549154630361,
+        "weighted_f1": 0.8828807774776091,
+        "per_class": {
+            "Negative": {
+                "precision": 0.863395225464191,
+                "recall": 0.9234042553191489,
+                "f1_score": 0.8923920493488691,
+                "support": 705
+            },
+            "Neutral": {
+                "precision": 0.4268292682926829,
+                "recall": 0.4794520547945205,
+                "f1_score": 0.45161290322580644,
+                "support": 73
+            },
+            "Positive": {
+                "precision": 0.9491298527443106,
+                "recall": 0.8807453416149068,
+                "f1_score": 0.913659793814433,
+                "support": 805
+            }
+        },
+        "neutral_f1": 0.45161290322580644,
+        "neutral_recall": 0.4794520547945205
+    },
+    "confusion_matrix": [
+        [
+            651,
+            28,
+            26
+        ],
+        [
+            26,
+            35,
+            12
+        ],
+        [
+            77,
+            19,
+            709
+        ]
+    ]
+}
