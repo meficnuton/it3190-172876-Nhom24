@@ -1,0 +1,66 @@
+# Danh sách Stopwords tiếng Việt tùy chỉnh cho Phân tích Cảm xúc (UIT-VSFC)
+# QUAN TRỌNG:
+# 1. ĐÃ GIỮ LẠI toàn bộ từ phủ định (không, chưa, chẳng, kém, thiếu...)
+# 2. ĐÃ GIỮ LẠI từ chỉ mức độ/chuyển ý (rất, quá, hơi, cực_kỳ, nhưng, tuy_nhiên, mà, chứ...)
+# 3. ĐÃ GIỮ LẠI từ khóa cảm xúc/khuyến nghị/ngữ khí đặc thù sinh viên (hay, cần, nên, phải, gì, ạ)
+à
+ấy
+bằng
+bởi
+các
+cái
+cho
+có_thể
+của
+cùng
+cũng
+đã
+đang
+đây
+để
+đến
+đều
+đó
+do
+dưới
+hoặc
+khi
+khác
+là
+lại
+lần
+lên
+lúc
+mỗi
+một
+một_số
+này
+nào
+nếu
+ngay
+như
+những
+nơi
+nữa
+ở
+qua
+ra
+rằng
+sau
+sẽ
+so
+tại
+theo
+thì
+trên
+trước
+từ
+từng
+và
+vào
+vậy
+về
+vì
+việc
+với
+vừa
