@@ -1,0 +1,215 @@
+\section{Bộ dữ liệu, Tiền xử lý và Thiết kế Thử--Sai Thực nghiệm}
+
+\subsection{Phân tích khám phá dữ liệu UIT-VSFC (EDA)}
+Bộ dữ liệu \textbf{UIT-VSFC} gồm \textbf{16.175} câu được chia cố định thành 3 tập độc lập: Train (11.426), Validation (1.583) và Test (3.166). Để chống rò rỉ dữ liệu triệt để, toàn bộ bước khám phá và thử--sai tiền xử lý chạy \textbf{khép kín trên tập Train bằng Stratified 5-Fold CV}; tập Validation chỉ dùng để đánh giá chọn siêu tham số và cấu hình mô hình (luôn huấn luyện trên Train); còn tập Test được khóa kín đến vòng chấm điểm cuối cùng.
+
+\begin{table}[H]
+  \centering
+  \caption{Phân bố 3 lớp cảm xúc và dịch chuyển lớp hiếm Neutral trên 3 tập dữ liệu.}
+  \label{tab:split_dist}
+  \small
+  \begin{tabularx}{\textwidth}{Y R{2.0cm} R{2.3cm} R{2.1cm} R{2.3cm} R{2.6cm}}
+    \toprule
+    \textbf{Tập dữ liệu} & \textbf{Số mẫu} & \textbf{Negative (\%)} & \textbf{Neutral (\%)} & \textbf{Positive (\%)} & \textbf{Số mẫu Neutral} \\
+    \midrule
+    Train      & 11.426 & 46.60\% & 4.01\% & 49.39\% & 458 \\
+    Validation &  1.583 & 44.54\% & 4.61\% & 50.85\% &  73 \\
+    \textbf{Test} & \textbf{3.166} & \textbf{44.50\%} & \textbf{5.27\%} & \textbf{50.22\%} & \textbf{167} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{eda_sentiment_dist.png}
+  \caption{Phân bố nhãn cảm xúc trên 3 tập dữ liệu và mức dịch chuyển tương đối +31.42\% của lớp Neutral từ Train sang Test.}
+  \label{fig:eda_sentiment}
+\end{figure}
+
+Hai phát hiện trọng yếu khác từ tập Train trực tiếp định hình thiết kế sau này:
+\begin{itemize}
+  \item \textbf{Thiên lệch mạnh giữa Chủ đề và Cảm xúc:} Kiểm định Chi-Square cho $\chi^2 = 2833.17$ (Cramér's $V = 0.3521$). Như thể hiện ở Hình~\ref{fig:eda_heatmap}, chủ đề Facility có tới \textbf{95.37\%} phản hồi Negative, còn Others gom \textbf{28.65\%} mẫu Neutral.
+  \item \textbf{Độ dài câu ngắn và nhiều câu siêu ngắn:} Trên Train, độ dài trung vị là \textbf{11} từ ($Q_1 = 8$, $Q_3 = 17$, ngưỡng ngoại lai $\text{IQR} = 30.5$ từ với 755 câu chiếm 6.61\%), trong khi câu siêu ngắn $1\text{--}5$ từ chiếm \textbf{8.63\%} -- nhóm này thiếu ngữ cảnh nên dễ gây lỗi suy luận.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.68\textwidth]{eda_topic_sentiment_heatmap.png}
+  \caption{Ma trận tương quan giữa Chủ đề (Topic) và Cảm xúc (Sentiment) trên tập Train.}
+  \label{fig:eda_heatmap}
+\end{figure}
+
+\subsection{Thử--sai tiền xử lý 2 nhánh và kiểm chứng Ablation}
+Vận dụng cơ sở lý thuyết NLP tiếng Việt ở Mục~2.1 -- và tuyệt đối không dùng tập Validation/Test để tránh rò rỉ quyết định (\textit{validation leakage}) cũng như phương sai lớn từ chỉ 73 mẫu Neutral của Validation -- nhóm kiểm chứng 5 cấp độ tiền xử lý \textbf{khép kín trên tập Train} (11.426 câu, 458 mẫu Neutral) bằng \textbf{Stratified 5-Fold Cross-Validation}: ở mỗi fold, bộ phân loại cố định TF-IDF + LogisticRegression chỉ \code{fit} trên 4/5 tập Train và dự đoán Out-of-Fold (OOF) trên 1/5 còn lại (Bảng~\ref{tab:ablation} và Hình~\ref{fig:eda_ablation}).
+
+\begin{table}[H]
+  \centering
+  \caption{Kết quả kiểm chứng Ablation 5 cấp độ tiền xử lý bằng Stratified 5-Fold CV khép kín trên tập Train (11.426 câu; 458 mẫu Neutral).}
+  \label{tab:ablation}
+  \small
+  \begin{tabularx}{\textwidth}{Y R{2.9cm} R{1.7cm} R{1.9cm} R{2.0cm}}
+    \toprule
+    \textbf{Cấp độ thử nghiệm} & \textbf{CV5 Macro-F1} & \textbf{CV5 Acc} & \textbf{F1 (Neu)} & \textbf{Lệch vs Raw} \\
+    \midrule
+    1. Raw (\code{sentence} gốc) & $0.7197 \pm 0.0072$ & 0.8803 & 0.3381 & +0.0000 \\
+    2. Normalized (chưa tách từ) & $0.7202 \pm 0.0079$ & 0.8801 & 0.3401 & +0.0005 \\
+    \textbf{3. Full ML Pipeline (\code{text\_for\_ml})} & $\mathbf{0.7254 \pm 0.0105}$ & \textbf{0.8839} & \textbf{0.3499} & \textbf{+0.0057} \\
+    4. Mining Text (\code{text\_for\_mining}) & $0.7220 \pm 0.0077$ & 0.8834 & 0.3398 & +0.0023 \\
+    5. Broken Stopwords (xóa phủ định) & $0.6745 \pm 0.0066$ & 0.8325 & 0.2998 & $-$0.0452 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{eda_ablation_study.png}
+  \caption{So sánh định lượng 5 cấp độ tiền xử lý bằng Stratified 5-Fold CV khép kín trên tập Train (11.426 câu).}
+  \label{fig:eda_ablation}
+\end{figure}
+
+Ba kết luận trực tiếp rút ra từ thí nghiệm Ablation:
+\begin{itemize}
+  \item \textbf{Chuẩn hóa nền + tách từ PyVi trước khi bỏ dấu câu:} Chuẩn hóa Unicode NFC, loại bỏ \code{wzjwz*}, giải mã \code{colonsmile}/\code{colonsad}, khôi phục \code{9dot5}/\code{turnitindotcom}, rồi tách từ \code{ViTokenizer} khi còn dấu câu giúp nối đúng từ ghép (\code{nhiệt\_tình}, \code{dễ\_hiểu}), đẩy CV5 Macro-F1 trên Train từ $0.7197 \pm 0.0072$ lên $\mathbf{0.7254 \pm 0.0105}$ (+0.57 điểm \%, thắng Raw ổn định trên \textbf{5/5 folds}; F1 Neutral tăng từ $0.3381 \to 0.3499$).
+  \item \textbf{Hệ quả thực nghiệm của việc xóa nhầm phủ định:} Xóa danh sách stopwords phổ thông (chứa \code{không}, \code{chưa}, \code{thiếu}) làm CV5 Macro-F1 sụt thẳng còn $0.6745 \pm 0.0066$ ($-5.09$ điểm \% so với pipeline chuẩn) và \textbf{đảo ngược cực tính 584 câu OOF trên Train} (Bảng~\ref{tab:flipped}).
+  \item \textbf{Kiến trúc 2 nhánh tách biệt:} \code{text\_for\_ml} giữ toàn bộ từ cho 6 mô hình phân loại; \code{text\_for\_mining} lọc $\approx 60$ hư từ loãng (\code{và}, \code{của}, \code{là}...) nhưng bảo toàn 100\% từ phủ định cho FP-Growth và Spherical K-Means.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Ví dụ thực tế các câu bị đảo ngược nhãn khi xóa nhầm từ phủ định (dự đoán Out-of-Fold trên Train, không chạm Validation/Test).}
+  \label{tab:flipped}
+  \small
+  \begin{tabularx}{\textwidth}{C{1.4cm} Y L{2.7cm} C{1.8cm} C{1.9cm} C{2.3cm}}
+    \toprule
+    \textbf{Train ID} & \textbf{Câu gốc} & \textbf{Sau xóa phủ định} & \textbf{Nhãn thật} & \textbf{ML chuẩn} & \textbf{Xóa phủ định} \\
+    \midrule
+    1228  & \textit{``chưa hiệu quả .''}       & \code{hiệu\_quả}     & Negative & Negative & \textcolor{accent}{\textbf{Positive}} \\
+    8608  & \textit{``không đúng giờ .''}      & \code{đúng giờ}      & Negative & Negative & \textcolor{accent}{\textbf{Positive}} \\
+    8911  & \textit{``chưa thực sự tốt .''}    & \code{thực\_sự tốt}  & Negative & Negative & \textcolor{accent}{\textbf{Positive}} \\
+    10978 & \textit{``phát âm không tốt .''}   & \code{phát\_âm tốt}  & Negative & Negative & \textcolor{accent}{\textbf{Positive}} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Chuỗi quyết định thiết kế mô hình dựa trên thực nghiệm đối chứng}
+
+\subsubsection{Chọn biểu diễn văn bản: TF-IDF \texorpdfstring{$(1,2)$}{(1,2)} vượt BoW, LSA và Word2Vec}
+Nhóm đối chiếu các phương pháp biểu diễn văn bản đã trình bày ở Mục~2.2 trên hai họ mô hình đại diện (Bảng~\ref{tab:feat_cmp}, Hình~\ref{fig:bow_tfidf}). Trên LogisticRegression, mở rộng sang bigram TF-IDF $(1,2)$ đạt \textbf{0.7628} ($\text{F1 Neu} = 0.4520$), vượt cả BoW $(1,1)$ (0.7382) và TF-IDF $(1,1)$ (0.7269) nhờ giữ nguyên các cụm 2 từ mang tính quyết định như \code{không tốt}, \code{không sao}, \code{ý\_kiến}. Trên RandomForest, ma trận thưa TF-IDF (20.000d) đạt \textbf{0.7472}, bỏ xa Mean Word2Vec (100d, 0.6831) và LSA (150d, 0.6726) -- khẳng định đúng phân tích lý thuyết rằng phép nén dày làm nhòa tín hiệu các từ khóa cảm xúc ít gặp trên câu ngắn.
+
+\begin{table}[H]
+  \centering
+  \caption{Đối chứng cách biểu diễn văn bản (huấn luyện trên Train, đánh giá trên Validation 1.583 câu).}
+  \label{tab:feat_cmp}
+  \small
+  \begin{tabularx}{\textwidth}{L{3.2cm} Y R{2.2cm} R{1.8cm} R{2.0cm}}
+    \toprule
+    \textbf{Mô hình đối chứng} & \textbf{Biểu diễn đầu vào} & \textbf{Val Macro-F1} & \textbf{Val Acc} & \textbf{F1 (Neu)} \\
+    \midrule
+    \multirow{3}{*}{LogisticRegression} & BoW $(1,1)$ & 0.7382 & 0.8667 & 0.4049 \\
+     & TF-IDF $(1,1)$ & 0.7269 & 0.8604 & 0.3780 \\
+     & \textbf{TF-IDF $(1,2)$ -- 25.000d} & \textbf{0.7628} & \textbf{0.8926} & \textbf{0.4520} \\
+    \midrule
+    \multirow{3}{*}{RandomForest} & \textbf{Sparse TF-IDF (20.000d)} & \textbf{0.7472} & \textbf{0.8869} & \textbf{0.4255} \\
+     & Dense Word2Vec (100d) & 0.6831 & 0.8749 & 0.2637 \\
+     & Dense LSA (SVD 150d) & 0.6726 & 0.8566 & 0.2680 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{ml_linear_bow_vs_tfidf.png}
+    \caption{BoW vs TF-IDF $(1,1)$ vs TF-IDF $(1,2)$.}
+    \label{fig:bow_tfidf}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{ml_linear_imbalance.png}
+    \caption{Không xử lý vs SMOTE vs Class Weight.}
+    \label{fig:imbalance}
+  \end{subfigure}
+  \caption{Hai quyết định nền tảng (huấn luyện trên Train, đánh giá trên Validation): chọn biểu diễn TF-IDF $(1,2)$ và chiến lược cân bằng Class Weight.}
+\end{figure}
+
+\subsubsection{Xử lý mất cân bằng Neutral và quy luật trọng số theo từng họ mô hình}
+Kết quả đối chiếu trên LogisticRegression (Bảng~\ref{tab:imbalance}, Hình~\ref{fig:imbalance}) minh chứng rõ \textit{Accuracy Paradox}: khi không cân bằng lớp, Val Accuracy đạt 91.09\% nhưng Recall (Neutral) chỉ đạt 9.59\%. Áp dụng SMOTE (chỉ trên Train) nâng Macro-F1 lên 0.7473, nhưng vẫn thua Class Weight (Balanced) (\textbf{0.7628}, $\text{Recall Neu} = 54.79\%$) do nội suy mẫu giả trong không gian 25.000 chiều thưa tạo nhiễu ranh giới như đã phân tích ở Mục~2.4.
+
+\begin{table}[H]
+  \centering
+  \caption{So sánh chiến lược xử lý mất cân bằng lớp (huấn luyện trên Train, đánh giá trên Validation) cho LogisticRegression và tinh chỉnh trọng số cho XGBoost.}
+  \label{tab:imbalance}
+  \small
+  \begin{tabularx}{\textwidth}{Y R{2.1cm} R{1.8cm} R{2.1cm} R{1.9cm}}
+    \toprule
+    \textbf{Thử nghiệm / Cấu hình} & \textbf{Val Macro-F1} & \textbf{Val Acc} & \textbf{Recall (Neu)} & \textbf{F1 (Neu)} \\
+    \midrule
+    LR -- 1. Không xử lý mất cân bằng & 0.6776 & 0.9109 & 0.0959 & 0.1728 \\
+    LR -- 2. SMOTE (Train-only) & 0.7473 & 0.8888 & 0.5205 & 0.4043 \\
+    \textbf{LR -- 3. Class Weight (Balanced)} & \textbf{0.7628} & \textbf{0.8926} & \textbf{0.5479} & \textbf{0.4520} \\
+    \midrule
+    XGBoost -- Balanced ($8.3\times$), \code{max\_depth=4} & 0.7319 & 0.8604 & -- & 0.3923 \\
+    XGBoost -- Balanced ($8.3\times$), \code{max\_depth=6} & 0.7521 & 0.8781 & -- & 0.4317 \\
+    XGBoost -- Dampened $\sqrt{\cdot}$ ($2.88\times$), \code{max\_depth=4} & 0.7755 & 0.9002 & -- & 0.4815 \\
+    XGBoost -- Dampened $\sqrt{\cdot}$ ($2.88\times$), \code{max\_depth=6} & 0.7849 & 0.9078 & -- & 0.4968 \\
+    \textbf{XGBoost -- Dampened $\sqrt{\cdot}$ + \code{lossguide} (31 lá, L2)} & \textbf{0.7960} & \textbf{0.9128} & -- & \textbf{0.5223} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{keynote}{Quyết định cốt lõi nâng cấp Mức 1 theo từng họ mô hình}
+  Mỗi họ mô hình cần một cơ chế cân bằng và biểu diễn phù hợp bản chất toán học:
+  (1) \textbf{MultinomialNB} tắt tiên nghiệm lệch lớp (\code{fit\_prior=False}) giúp Val Macro-F1 tăng từ 0.6736 lên \textbf{0.7707};
+  (2) \textbf{LogisticRegression} và \textbf{LinearSVM} bổ sung ánh xạ nhân cộng tính \code{AdditiveChi2Sampler(steps=2)}~\cite{vedaldi2012} cùng trọng số làm dịu ($4.5\times$ và $\sqrt{\cdot} = 2.88\times$, loại bỏ nhân kép trọng số) nâng Validation lên \textbf{0.7833} và \textbf{0.7968};
+  (3) \textbf{RandomForest} lọc \code{SelectKBest(chi2, 3000)}~\cite{yang1997} + \code{criterion='entropy'} + \code{max\_features=0.05} + \code{cw=3.5x} đẩy Validation từ 0.7143 lên \textbf{0.7669};
+  (4) \textbf{XGBoost} kết hợp Dampened $\sqrt{\cdot}$ với \code{grow\_policy='lossguide'} (\code{max\_leaves=31}, \code{reg\_lambda=2.0}) đạt \textbf{0.7960};
+  (5) \textbf{MLPClassifier} chuyển sang pipeline \code{scikit-learn} thuần \code{Chi2(3000) + AddChi2(2) + MLP(64, alpha=0.5)} kèm trọng số mẫu $\sqrt{\cdot}$ đạt \textbf{0.7808}.
+\end{keynote}
+
+\subsubsection{Lộ trình nâng cấp 6 mô hình theo kết quả thực nghiệm}
+Sáu mô hình được thiết kế và nâng cấp Mức 1 theo chuỗi đối chứng định lượng tăng dần độ phức tạp (Bảng~\ref{tab:roadmap}).
+
+\begin{table}[H]
+  \centering
+  \caption{Lộ trình nâng cấp Mức 1 cho 6 mô hình: cấu hình chốt, luận cứ kỹ thuật và kết quả Test (3.166 câu).}
+  \label{tab:roadmap}
+  \small
+  \begin{tabularx}{\textwidth}{L{2.7cm} L{3.2cm} Y L{3.2cm}}
+    \toprule
+    \textbf{Mô hình} & \textbf{Cấu hình chốt (Mức 1)} & \textbf{Luận cứ kỹ thuật} & \textbf{Kết quả Test (3.166 câu)} \\
+    \midrule
+    1. MultinomialNB & \code{alpha=0.1}, \code{fit\_prior=False} & Loại bỏ tiên nghiệm lệch $\log(0.04)$ đè lớp Neutral; huấn luyện chỉ 0.51s. & Macro-F1 0.6894 (+4.29\% vs gốc). \\[3pt]
+    2. LogisticReg & \code{AddChi2(2)}, \code{C=2.0}, \code{cw=4.5} & Ánh xạ nhân $\chi^2$ cộng tính khuếch đại từ khóa hiếm trong $O(\text{nnz})$. & Hạng \#2 (0.7462), \textbf{Acc đỉnh 89.39\%}. \\[3pt]
+    3. LinearSVM & \code{AddChi2(2)}, \code{C=0.5}, Platt + $\sqrt{\cdot}$ & Đối chứng Kernel (RBF/Poly/Sigmoid); bỏ nhân kép trọng số; train 1.36s. & \textbf{CV đỉnh 0.7592}, Test 0.7443. \\[3pt]
+    4. RandomForest & \code{Chi2-3k}, \code{entropy}, \code{max\_f=0.05} & Tránh chia nút mù trên 20k chiều thưa; làm dịu \code{cw=3.5x}. & Macro-F1 0.7320, Acc 87.24\% (+3.95\%). \\[3pt]
+    5. XGBoost & \code{lossguide} (31), L2, $\sqrt{\cdot}$ & Tăng trưởng theo lá trong XGBoost, điều chuẩn \code{reg\_lambda=2.0}. & \textbf{Hạng \#1 (0.7510)}, Neu đỉnh \textbf{0.4494}. \\[3pt]
+    6. MLPClassifier & \code{Chi2-3k + AddChi2(2)}, MLP(64), $\sqrt{\cdot}$ & Thuần \code{scikit-learn} (bỏ \code{imblearn}), khắc phục nén SVD mờ từ hiếm. & Hạng \#4 (0.7353, +3.46\% vs gốc). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Công bố minh bạch thư viện và công cụ sử dụng lại}
+Toàn bộ thư viện mã nguồn mở kế thừa và phần mã nguồn do nhóm tự xây dựng được phân tách minh bạch trong Bảng~\ref{tab:libs}.
+
+\begin{table}[H]
+  \centering
+  \caption{Kê khai các gói phần mềm sử dụng lại và phần tự thiết kế/tùy biến của nhóm.}
+  \label{tab:libs}
+  \small
+  \begin{tabularx}{\textwidth}{L{3.5cm} Y L{5.3cm}}
+    \toprule
+    \textbf{Thư viện / Công cụ} & \textbf{Phạm vi sử dụng lại} & \textbf{Phần nhóm tự xây dựng và tùy biến} \\
+    \midrule
+    \code{datasets}, \code{pandas}, \code{pyarrow} & Tải UIT-VSFC từ HuggingFace, đọc/ghi Parquet. & Kiểm tra kích thước chuẩn, chống rò rỉ dữ liệu, đồng bộ schema (\code{src/data\_loader.py}). \\[3pt]
+    \code{pyvi} (\code{ViTokenizer}) & Mô hình tách từ ghép tiếng Việt có sẵn. & Chuẩn hóa nền 6 bước trước khi tách từ; thiết kế 2 nhánh giữ phủ định (\code{src/preprocess.py}). \\[3pt]
+    \code{mlxtend} (\code{fpgrowth}, \code{association\_rules}) & Thuật toán tìm tập phổ biến và sinh luật kết hợp. & Tạo giỏ giao dịch từ khóa--chủ đề và nhánh khai phá nhanh lớp hiếm Neutral (\code{src/mining.py}). \\[3pt]
+    \code{scikit-learn}, \code{imbalanced-learn} & \code{TfidfVectorizer}, \code{TruncatedSVD}, \code{KMeans}, \code{TSNE}, SMOTE, 5 mô hình phân loại. & Quy trình thử--sai, 5-Fold Stratified CV, trọng số Dampened cho Calibrated SVM, pipeline thuần \code{sklearn} cho MLP. \\[3pt]
+    \code{xgboost} (\code{XGBClassifier}) & Thuật toán Gradient Boosting (\code{hist}). & Đối chứng trọng số Balanced ($8.3\times$) vs Dampened ($2.88\times$), độ sâu cây và \code{lossguide}. \\[3pt]
+    \code{gensim} (\code{Word2Vec}) & Huấn luyện vector từ nhúng đối chứng. & Viết transformer \code{MeanWord2VecVectorizer} tương thích \code{sklearn}. \\[3pt]
+    \code{lime} (\code{LimeTextExplainer}) & Giải thích trọng số cục bộ cấp câu. & Cấu hình \code{split\_expression=r'\textbackslash s+'} giữ nguyên từ ghép tiếng Việt. \\[3pt]
+    \code{streamlit}, \code{matplotlib}, \code{seaborn} & Giao diện Web Demo và vẽ biểu đồ. & Đóng gói lớp \code{SentimentPredictor}, Web 3 Tab đối chiếu 6 mô hình và xử lý CSV đa bảng mã. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
