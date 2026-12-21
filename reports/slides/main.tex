@@ -1,0 +1,690 @@
+% !TEX program = pdflatex
+% ==============================================================================
+% SLIDE BẢO VỆ ĐỒ ÁN IT3190 — NHẬP MÔN HỌC MÁY VÀ KHAI PHÁ DỮ LIỆU
+% Đề tài: Phân tích Cảm xúc Phản hồi Sinh viên Tiếng Việt (UIT-VSFC)
+% Trình biên dịch: pdfLaTeX (tương thích hoàn toàn với Overleaf mặc định)
+% Thiết kế: Tối giản học thuật — bỏ hoàn toàn header, chỉ giữ footer số trang
+% ==============================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% --- Mã hóa tiếng Việt chuẩn pdfLaTeX ---
+\usepackage[utf8]{inputenc}
+\usepackage[utf8]{vietnam}
+\usepackage{tgheros}
+\usepackage[scale=0.86]{tgcursor}
+\renewcommand{\familydefault}{\sfdefault}
+\usefonttheme{professionalfonts}
+
+% --- Các gói toán học, bảng biểu và đồ họa ---
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+
+% --- Bảng màu học thuật tiết chế (Nền trắng, chữ than đậm, điểm nhấn đỏ ĐHBK) ---
+\definecolor{ink}{HTML}{18181B}
+\definecolor{accent}{HTML}{9E1B32}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{tint}{HTML}{F7F7F8}
+\definecolor{rulegray}{HTML}{E4E4E7}
+
+% --- Cấu hình theme tối giản: bỏ hoàn toàn header & biểu tượng điều hướng ---
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{framesubtitle}{fg=muted}
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{enumerate item}{fg=accent}
+
+\setbeamersize{text margin left=0.75cm, text margin right=0.75cm}
+
+% --- Tiêu đề slide tinh gọn 1 dòng (không banner, chỉ vạch nhấn mảnh phía dưới) ---
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.22cm}%
+  \begin{beamercolorbox}[wd=\textwidth,sep=0pt]{frametitle}%
+    {\fontsize{13}{15.5}\selectfont\bfseries\color{ink}\insertframetitle\par}%
+    \ifx\insertframesubtitle\@empty\else%
+      \vspace*{0.04cm}%
+      {\fontsize{8.5}{10.5}\selectfont\color{muted}\insertframesubtitle\par}%
+    \fi%
+    \vspace*{0.12cm}%
+    \noindent\textcolor{accent}{\rule{1.1cm}{1.4pt}}\textcolor{rulegray}{\rule{\dimexpr\textwidth-1.1cm\relax}{0.4pt}}%
+  \end{beamercolorbox}%
+  \vspace*{0.06cm}%
+}
+
+% --- Footer tối giản: CHỈ giữ số trang ở góc dưới bên phải ---
+\setbeamertemplate{footline}{%
+  \ifnum\value{framenumber}>0%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=1.8ex,dp=1.4ex,rightskip=0.75cm]{footline}%
+      \hfill{\fontsize{7.5}{9}\selectfont\color{muted}\insertframenumber\,/\,\inserttotalframenumber}%
+    \end{beamercolorbox}%
+  \fi%
+}
+
+% --- Danh sách gọn, thoáng ---
+\setbeamertemplate{itemize item}{\raisebox{0.18ex}{\tiny$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.15ex}{\tiny$\circ$}}
+\setlength{\leftmargini}{1.15em}
+\setlength{\leftmarginii}{1.05em}
+
+% --- Lệnh tiện ích ---
+\newcommand{\code}[1]{\texttt{\scriptsize #1}}
+\newcommand{\hl}[1]{\textbf{\textcolor{accent}{#1}}}
+
+% Hộp nhấn học thuật tối giản (không bo góc, chỉ vạch trái mảnh)
+\newcommand{\notebox}[2]{%
+  \begin{tikzpicture}
+    \node[
+      fill=tint,
+      inner xsep=8pt,
+      inner ysep=5pt,
+      text width=\dimexpr\linewidth-18pt\relax,
+      align=left
+    ] (box) {%
+      {\footnotesize\bfseries\color{accent}#1}\\[1.5pt]%
+      {\footnotesize\color{ink}#2}%
+    };
+    \draw[accent, line width=1.6pt] (box.north west) -- (box.south west);
+  \end{tikzpicture}%
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% SLIDE 1: TRANG BÌA (PLAIN — KHÔNG HEADER, KHÔNG SỐ TRANG)
+% ------------------------------------------------------------------------------
+\begin{frame}[plain]
+  \addtocounter{framenumber}{-1}
+  \vspace*{0.15cm}
+  \begin{columns}[c]
+    \begin{column}{0.70\textwidth}
+      {\fontsize{9}{11.5}\selectfont\bfseries\color{accent} ĐẠI HỌC BÁCH KHOA HÀ NỘI \textperiodcentered\ TRƯỜNG CNTT\&TT (SOICT)}\\[2pt]
+      {\fontsize{8.5}{11}\selectfont\color{muted} Học phần IT3190 --- Nhập môn Học máy và Khai phá Dữ liệu}
+    \end{column}
+    \begin{column}{0.28\textwidth}
+      \raggedleft
+      \includegraphics[height=0.95cm]{cover_logo_hust_soict.png}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.22cm}
+  \noindent\textcolor{accent}{\rule{1.6cm}{1.8pt}}\textcolor{rulegray}{\rule{\dimexpr\textwidth-1.6cm\relax}{0.4pt}}
+
+  \vspace*{0.28cm}
+  {\fontsize{19}{24}\selectfont\bfseries\color{ink}
+    Phân tích Cảm xúc Phản hồi Sinh viên Tiếng Việt (UIT-VSFC)\par}
+  \vspace*{0.14cm}
+  {\fontsize{10.5}{13.5}\selectfont\color{muted}
+    Từ Cơ sở Lý thuyết NLP đến Thử--Sai Thực nghiệm, Lựa chọn Mô hình và Hệ thống Demo\par}
+
+  \vspace*{0.28cm}
+  \begin{columns}[T]
+    \begin{column}{0.37\textwidth}
+      {\footnotesize\bfseries\color{ink} Giảng viên hướng dẫn}\\[1pt]
+      {\footnotesize Nguyễn Thị Kim Anh}\\[5pt]
+      {\footnotesize\bfseries\color{ink} Mã lớp / Nhóm}\\[1pt]
+      {\footnotesize IT3190 --- 172876 --- Nhóm 24}\\[5pt]
+      {\footnotesize\bfseries\color{ink} Kho mã nguồn}\\[1pt]
+      {\tiny\color{accent}\href{https://github.com/meficnuton/it3190-172876-Nhom24}{\texttt{github.com/meficnuton/it3190-172876-Nhom24}}}\\[5pt]
+      {\footnotesize\color{muted} Hà Nội, năm 2026}
+    \end{column}
+    \begin{column}{0.61\textwidth}
+      {\footnotesize\bfseries\color{ink} Thành viên thực hiện}\\[3pt]
+      {\scriptsize
+      \renewcommand{\arraystretch}{1.26}
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabularx}{\linewidth}{@{}L{2.45cm}L{1.40cm}Y@{}}
+        \textbf{Lê Anh Quân} & \textcolor{muted}{202416325} & Bài toán, EDA \& Tiền xử lý \\
+        \textbf{Nguyễn Văn Sơn} & \textcolor{muted}{202416339} & Khai phá dữ liệu (FP-Growth, K-Means) \\
+        \textbf{Hoàng Nhân Phúc} & \textcolor{muted}{202416315} & Đặc trưng \& ML Tuyến tính / Xác suất \\
+        \textbf{Phạm Ngọc Thành} & \textcolor{muted}{202416354} & Cây, Ensemble, MLP \& Xếp hạng \\
+        \textbf{Lê Viết Khang} & \textcolor{muted}{202416235} & LIME XAI, Phân tích lỗi, Web \& Tổng kết \\
+      \end{tabularx}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 2: BÀI TOÁN THỰC TẾ, DỮ LIỆU & THÁCH THỨC UIT-VSFC
+% ------------------------------------------------------------------------------
+\begin{frame}{Bài toán Thực tế, Dữ liệu và Thách thức UIT-VSFC}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries\color{accent} 1. Bài toán và đặc tả hệ thống}\\[4pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \textbf{Mục tiêu:} Tự động phân loại hàng chục nghìn phiếu góp ý sinh viên cuối học kỳ về giảng viên, chương trình và cơ sở vật chất.
+        \item \textbf{Đầu vào:} Câu phản hồi tiếng Việt thô trong \textbf{UIT-VSFC} (16.175 câu: Train 11.426 $|$ Val 1.583 $|$ Test 3.166).
+        \item \textbf{Đầu ra:}
+          \begin{itemize}\setlength{\itemsep}{2pt}
+            \item Nhãn $\{0\text{: Negative}, 1\text{: Neutral}, 2\text{: Positive}\}$ kèm xác suất 3 lớp.
+            \item Từ khóa giải thích cục bộ và tập luật kết hợp theo chủ đề.
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries\color{accent} 2. Ba thách thức cốt lõi từ dữ liệu}\\[4pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{Mất cân bằng nặng \& lệch phân bố:} Lớp Neutral chỉ chiếm \hl{4.01\%} ở Train (458 câu) nhưng tăng tương đối \hl{+31.42\%} sang Test (5.27\%, 167 câu) $\Rightarrow$ bẫy \textit{Accuracy Paradox} ($\approx 91\%$ dù bỏ trắng Neutral).
+        \item \textbf{Đặc thù tiếng Việt:} Từ ghép đa âm tiết (\code{nhiệt\_tình}, \code{dễ\_hiểu}) và phạm vi phủ định (\code{không}, \code{chưa}, \code{thiếu}) dễ bị phá hỏng khi tiền xử lý sai.
+        \item \textbf{Nhiễu học đường:} Mã ẩn danh \code{wzjwz*}, emoticon dạng chữ (\code{colonsmile}/\code{colonsad}), teencode (\code{ko}, \code{dc}) và ký hiệu nội tuyến (\code{9dot5}).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.04cm}
+  \notebox{Định hướng tiếp cận}{Không lặp lại lý thuyết thuật toán kinh điển trong giáo trình IT3190; tập trung trình bày \textbf{cơ sở lý thuyết NLP và kỹ thuật bổ trợ ngoài chương trình}, gắn liền chuỗi thực nghiệm định lượng.}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 3: CƠ SỞ LÝ THUYẾT NLP (1/2) — CHUẨN HÓA & TÁCH TỪ TIẾNG VIỆT
+% ------------------------------------------------------------------------------
+\begin{frame}{Cơ sở Lý thuyết NLP (1/2): Chuẩn hóa và Tách từ Tiếng Việt}
+  \framesubtitle{Kiến thức Xử lý Ngôn ngữ Tự nhiên nền tảng ngoài giáo trình IT3190}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries\color{accent} 1. Chuẩn hóa Unicode NFC và nhiễu văn bản}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4pt}
+        \item Tiếng Việt có hai chuẩn mã hóa: \textbf{NFC} (ký tự dựng sẵn, 1 điểm mã) và \textbf{NFD} (tổ hợp chữ + dấu rời). Cùng hiển thị nhưng khác mã byte $\Rightarrow$ phân mảnh từ điển nếu không chuẩn hóa về \textbf{NFC}.
+        \item Emoticon (\code{colonsmile}, \code{colonsad}) mang trực tiếp cực tính cảm xúc $\Rightarrow$ ánh xạ sang biểu đạt ngữ nghĩa thay vì xóa bỏ.
+      \end{itemize}
+
+      \vspace*{0.24cm}
+      {\small\bfseries\color{accent} 2. Phạm vi phủ định (Negation Scope)}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4pt}
+        \item Trong phân tích cảm xúc, từ phủ định (\code{không}, \code{chưa}, \code{thiếu}) đóng vai trò \textit{valence shifter} đảo cực cụm đi sau.
+        \item Dùng danh sách stopwords tổng quát sẽ xóa phủ định và lật ngược nhãn: \textit{``chưa hiệu quả''} $\to$ \code{hiệu\_quả}.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries\color{accent} 3. Tách từ tiếng Việt (Word Segmentation)}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4pt}
+        \item Khoảng trắng tiếng Việt tách \textbf{âm tiết} (syllable), không tách \textbf{từ ghép} (\code{nhiệt\_tình}, \code{máy\_chiếu}).
+        \item Mô hình hóa thành bài toán \textbf{gán nhãn chuỗi} (CRF / Linear model) cho dãy âm tiết $(s_1, \dots, s_m)$ với nhãn $y_i \in \{\text{B\_W}, \text{I\_W}\}$:
+      \end{itemize}
+
+      \vspace*{0.12cm}
+      \begin{center}
+        \scriptsize
+        \begin{tabular}{@{}lccccc@{}}
+          \toprule
+          \textit{Âm tiết} & Thầy & giảng & rất & nhiệt & tình \\
+          \textit{Nhãn} & \code{B\_W} & \code{B\_W} & \code{B\_W} & \code{B\_W} & \hl{\code{I\_W}} \\
+          \midrule
+          \textit{Kết quả} & \multicolumn{5}{c}{\code{thầy\ \ giảng\ \ rất\ \ nhiệt\_tình}} \\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+      \vspace*{0.12cm}
+
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \code{PyVi} (\code{ViTokenizer}) khai thác ngữ cảnh lân cận và \textbf{dấu câu ngắt mệnh đề} $\Rightarrow$ bắt buộc tách từ \textbf{trước} khi xóa dấu câu.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 4: CƠ SỞ LÝ THUYẾT NLP (2/2) — BIỂU DIỄN VĂN BẢN SỐ HỌC
+% ------------------------------------------------------------------------------
+\begin{frame}{Cơ sở Lý thuyết NLP (2/2): Biểu diễn Văn bản Số học}
+  \framesubtitle{Chuyển đổi văn bản sang vector đặc trưng thưa (Sparse) và dày (Dense)}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries\color{accent} 1. BoW, $n$-gram và TF-IDF chuẩn hóa $L_2$}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4pt}
+        \item \textbf{BoW $(1,1)$:} Đếm tần suất từ độc lập, bỏ qua trật tự. Mở rộng sang \textbf{Bigram $(1,2)$} nắm bắt trực tiếp cụm phủ định cục bộ (\code{không tốt}, \code{không có}).
+        \item \textbf{TF-IDF} cân bằng tần suất cục bộ với độ đặc thù toàn cục:
+      \end{itemize}
+      \vspace*{-0.10cm}
+      \[
+        \text{idf}(t) = \ln\!\left(\frac{1 + N}{1 + \text{df}(t)}\right) + 1, \quad
+        w_{t,d} = \text{tf}(t,d)\cdot\text{idf}(t)
+      \]
+      \vspace*{-0.08cm}
+      \[
+        \hat{\mathbf{x}}_d = \frac{\mathbf{w}_d}{\|\mathbf{w}_d\|_2} \quad \text{(loại bỏ thiên lệch độ dài câu)}
+      \]
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries\color{accent} 2. Biểu diễn dày: LSA và Word2Vec}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \textbf{LSA (TruncatedSVD):} Xấp xỉ hạng thấp trực tiếp trên ma trận TF-IDF thưa $X \approx U_k \Sigma_k V_k^\top$ (không trừ trung bình như PCA nên giữ nguyên tính thưa).
+        \item \textbf{Word2Vec (Skip-gram/CBOW):} Học vector nhúng $\mathbf{e}_w \in \mathbb{R}^d$ từ ngữ cảnh; biểu diễn câu bằng \textit{Mean Pooling} $\mathbf{v}_d = \frac{1}{L}\sum_{i=1}^L \mathbf{e}_{w_i}$.
+      \end{itemize}
+
+      \vspace*{0.28cm}
+      \notebox{Giả thuyết cần đối chứng}{Trên tập câu ngắn miền hẹp ($\approx 11\text{k}$ câu) với lớp hiếm 4\%, nén dày (LSA / Mean Word2Vec) dễ làm mờ tín hiệu từ khóa cảm xúc hiếm so với TF-IDF $(1,2)$ thưa.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 5: EDA — NEUTRAL SHIFT & THIÊN LỆCH CHỦ ĐỀ
+% ------------------------------------------------------------------------------
+\begin{frame}{Khám phá Dữ liệu (EDA): Neutral Shift và Thiên lệch Chủ đề}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=4.35cm,keepaspectratio]{eda_sentiment_dist.png}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=4.35cm,keepaspectratio]{eda_topic_sentiment_heatmap.png}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.25cm}
+  \notebox{Phát hiện EDA trực tiếp định hình thiết kế}{%
+    \textbf{1. Chọn Macro-F1 làm thước đo chính:} Neutral tăng từ 458 mẫu Train (4.01\%) lên 167 mẫu Test (5.27\%, dịch chuyển tương đối \textbf{+31.42\%}). \quad
+    \textbf{2. Thiên lệch chủ đề ($\chi^2 = 2833.17$, $V = 0.3521$):} Facility mang \textbf{95.37\%} Negative; Others gom \textbf{28.65\%} Neutral; câu siêu ngắn $1\text{--}5$ từ chiếm \textbf{8.63\%}.}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 6: TIỀN XỬ LÝ 2 NHÁNH & ABLATION 5-FOLD CV
+% ------------------------------------------------------------------------------
+\begin{frame}{Thử--Sai Tiền xử lý 2 Nhánh và Kiểm chứng Ablation}
+  \framesubtitle{Stratified 5-Fold CV khép kín trên Train ($n = 11.426$; 458 mẫu Neutral; không chạm Validation/Test)}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=3.65cm,keepaspectratio]{eda_ablation_study.png}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{1.6pt}
+        \item \textbf{Mốc 1 (Raw):} CV5 Macro-F1 $= 0.7197 \pm 0.0072$.
+        \item \textbf{Mốc 2 (Chuẩn hóa NFC + dị vật):} $0.7202$.
+        \item \textbf{Mốc 3 (\code{text\_for\_ml}, PyVi trước bỏ dấu):} Đỉnh \hl{0.7254 $\pm$ 0.0105} (+0.57 điểm \%, thắng Raw trên \textbf{5/5 folds}).
+        \item \textbf{Mốc 5 (Xóa nhầm phủ định):} Sụt còn \hl{0.6745} ($-5.09$ điểm \%), \textbf{đảo cực 584 câu OOF}!
+      \end{itemize}
+      \vspace*{0.04cm}
+      \scriptsize
+      \begin{tabular}{@{}L{2.7cm}L{2.8cm}@{}}
+        \toprule
+        \textbf{Câu gốc (Negative)} & \textbf{Xóa phủ định (Positive!)} \\
+        \midrule
+        \textit{``chưa hiệu quả .''} & \code{hiệu\_quả} \\
+        \textit{``không đúng giờ .''} & \code{đúng giờ} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.02cm}
+  \notebox{Kiến trúc 2 nhánh tách biệt}{\code{text\_for\_ml} giữ nguyên toàn bộ từ cho 6 mô hình phân loại; \code{text\_for\_mining} lọc $\approx 60$ hư từ loãng nhưng bảo toàn 100\% từ phủ định cho FP-Growth và Spherical K-Means.}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 7: CƠ SỞ LÝ THUYẾT BỔ TRỢ NGOÀI GIÁO TRÌNH (KHAI PHÁ & MÔ HÌNH)
+% ------------------------------------------------------------------------------
+\begin{frame}{Cơ sở Lý thuyết Bổ trợ ngoài Giáo trình}
+  \framesubtitle{Bốn nền tảng toán học đằng sau các bước nâng cấp hiệu năng}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries\color{accent} 1. Spherical K-Means (Hình học Cosine)}\\[2pt]
+      \footnotesize
+      Chuẩn hóa $L_2$ ($\|\hat{\mathbf{u}}\|_2 = \|\hat{\mathbf{v}}\|_2 = 1$) biến khoảng cách Euclid thành hàm đơn điệu của khoảng cách Cosine:
+      \[
+        \|\hat{\mathbf{u}} - \hat{\mathbf{v}}\|_2^2 = 2\bigl(1 - \cos(\hat{\mathbf{u}}, \hat{\mathbf{v}})\bigr)
+      \]
+      $\Rightarrow$ Gom cụm theo \textit{hướng ngữ nghĩa} thay vì độ dài câu.
+
+      \vspace*{0.28cm}
+      {\small\bfseries\color{accent} 2. Độ đo luật kết hợp chống lệch lớp}\\[2pt]
+      \footnotesize
+      Bổ sung \textbf{Conviction} và \textbf{Kulczynski} (\textit{null-invariant}) để thẩm định luật lớp hiếm Neutral:
+      \[
+        \text{Kulc}(A,B) = \tfrac{1}{2}\bigl[P(B\mid A) + P(A\mid B)\bigr]
+      \]
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries\color{accent} 3. Ánh xạ nhân $\chi^2$ cộng tính \& Platt Scaling}\\[2pt]
+      \footnotesize
+      Nhân $k_{\chi^2}(x,y) = \frac{2xy}{x+y}$ phù hợp dữ liệu tần suất TF-IDF; \code{AdditiveChi2Sampler} xấp xỉ tường minh thành $2s+1$ chiều giúp LR/SVM học phi tuyến trong $O(\text{nnz})$. Platt Scaling khớp $P(y=1\mid f) = [1 + \exp(Af+B)]^{-1}$ hiệu chỉnh xác suất cho SVM.
+
+      \vspace*{0.26cm}
+      {\small\bfseries\color{accent} 4. Dampened Weight $\sqrt{\cdot}$ \& LIME cục bộ}\\[2pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item Làm dịu $w_c^{\text{damp}} = \sqrt{N/(K N_c)} \approx 2.88\times$ tránh bùng nổ gradient/hessian bậc hai ở XGBoost.
+        \item \textbf{LIME:} Khớp mô hình tuyến tính cục bộ quanh câu $x$ bằng gây nhiễu cấp token: $\arg\min_g \mathcal{L}(f,g,\pi_x)+\Omega(g)$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 8: KHAI PHÁ LUẬT KẾT HỢP FP-GROWTH & LỚP HIẾM NEUTRAL
+% ------------------------------------------------------------------------------
+\begin{frame}{Khai phá Luật Kết hợp (FP-Growth) và Lớp hiếm Neutral}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=4.75cm,keepaspectratio]{mining_fpgrowth_rules.png}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      {\small\bfseries\color{accent} Vấn đề với ngưỡng chung}\\[2pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Ngưỡng toàn cục (\code{sup=0.008, conf=0.65}) sinh \textbf{391 luật} (237 Neg, 154 Pos) nhưng \hl{0 luật Neutral}.
+        \item Do Neutral chỉ chiếm 4.01\%, hạ \code{sup=0.0015} toàn tập khiến \code{mlxtend} chạy mất \textbf{289 giây}.
+      \end{itemize}
+
+      \vspace*{0.10cm}
+      {\small\bfseries\color{accent} Tối ưu tập con đích \& kết quả}\\[2pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Chạy \code{fpgrowth} trên 458 câu Neutral rồi đối chiếu mẫu số toàn tập: giảm từ \hl{289s $\to$ 0.24s}.
+        \item Khôi phục \textbf{12 luật Neutral} sắc nét, thẩm định bằng Conviction và Kulczynski:
+          \begin{itemize}\setlength{\itemsep}{2pt}
+            \item \code{Others, có, ý\_kiến} $\Rightarrow$ Neutral (Conf 94.4\%, Lift \hl{23.56$\times$}, Kulc 0.491).
+            \item \code{Others, không, ý\_kiến} $\Rightarrow$ Neutral (Conf 91.3\%, Lift 22.78$\times$).
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 9: PHÂN CỤM SPHERICAL K-MEANS & TRỰC QUAN HÓA T-SNE
+% ------------------------------------------------------------------------------
+\begin{frame}{Phân cụm Spherical K-Means và Trực quan hóa t-SNE}
+  \begin{columns}[T]
+    \begin{column}{0.61\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=4.35cm,keepaspectratio]{mining_tsne_clusters.png}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=2.35cm,keepaspectratio]{mining_kmeans_elbow_silhouette.png}
+      \vspace*{0.14cm}
+      \raggedright
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textbf{Spherical K-Means ($K=4$):} Sentiment Purity tăng từ $0.7157$ (Euclid) lên \hl{0.7751} (+5.94 điểm \%, vượt ZeroR $0.4939$ tới +28.12 điểm \%).
+        \item \textbf{Topic Purity ($K=6$):} Đạt $0.7490$ (phá mốc ZeroR $0.7147$).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.18cm}
+  \notebox{Nhận xét cấu trúc không gian văn bản}{Từ vựng UIT-VSFC tự phân tách theo cực tính khen/chê rõ rệt hơn theo chủ đề. Trên t-SNE (Cosine), nhóm điểm Neutral nằm phân tán ngay vùng biên giao thoa giữa Positive và Negative.}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 10: LỘ TRÌNH 6 MÔ HÌNH & MINH BẠCH THƯ VIỆN
+% ------------------------------------------------------------------------------
+\begin{frame}{Lộ trình Nâng cấp 6 Mô hình và Minh bạch Thư viện}
+  \vspace*{0.02cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.10}
+  \begin{tabularx}{\textwidth}{L{2.6cm} Y L{2.4cm}}
+    \toprule
+    \textbf{Mô hình} & \textbf{Vai trò và Nâng cấp Mức 1} & \textbf{Thư viện} \\
+    \midrule
+    1. MultinomialNB & Baseline xác suất cực nhanh (0.51s); đặt \code{fit\_prior=False} cứu lớp hiếm Neutral. & \code{scikit-learn} \\[1.5pt]
+    2. LogisticRegression & Softmax + ánh xạ nhân \code{AdditiveChi2Sampler(2)} + trọng số làm dịu $4.5\times$. & \code{scikit-learn} \\[1.5pt]
+    3. LinearSVM & Đối chứng Kernel (RBF/Poly/Sigmoid); \code{AddChi2(2)} + Platt Scaling + $\sqrt{\cdot}$. & \code{scikit-learn} \\[1.5pt]
+    4. RandomForest & Bagging khắc phục cây đơn Overfit; lọc \code{Chi2-3k} + Entropy + \code{max\_f=0.05}. & \code{scikit-learn} \\[1.5pt]
+    5. XGBoost & Boosting bậc hai với \code{grow\_policy='lossguide'} (31 lá) + L2 + Dampened $\sqrt{\cdot}$. & \code{xgboost} \\[1.5pt]
+    6. MLPClassifier & Mạng nơ-ron thuần \code{sklearn}: \code{Chi2-3k + AddChi2(2) + MLP(64, a=0.5)} + $\sqrt{\cdot}$. & \code{scikit-learn} \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace*{0.10cm}
+  \notebox{Công bố minh bạch công cụ bổ trợ}{%
+    \textbf{NLP \& Khai phá:} \code{pyvi} (tách từ tiếng Việt), \code{mlxtend} (FP-Growth), \code{gensim} (Word2Vec đối chứng), \code{datasets} (tải UIT-VSFC). \quad
+    \textbf{Giải thích \& Demo:} \code{lime} (giải thích cục bộ giữ từ ghép), \code{streamlit} (Web Demo 3 Tab), \code{matplotlib}/\code{seaborn}.}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 11: BIỂU DIỄN TF-IDF, CHỐNG LỆCH NHÃN & NHÓM TUYẾN TÍNH
+% ------------------------------------------------------------------------------
+\begin{frame}{Đối chứng Biểu diễn, Cân bằng Lớp và Nhóm Tuyến tính}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=3.25cm,keepaspectratio]{ml_linear_bow_vs_tfidf.png}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=3.25cm,keepaspectratio]{ml_linear_imbalance.png}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.25cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries\color{accent} Quyết định đặc trưng \& cân bằng (Val)}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{TF-IDF $(1,2)$ thắng BoW:} Val Macro-F1 $= 0.7628$ (vs BoW $0.7382$) nhờ giữ cụm 2 từ như \code{không tốt}, \code{không sao}.
+        \item \textbf{Class Weight thắng SMOTE:} Balanced đạt $0.7628$ (Recall Neu $54.79\%$), vượt SMOTE ($0.7473$) do SMOTE nội suy nhiễu trên 25.000 chiều thưa.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries\color{accent} Kết quả 3 mô hình tuyến tính (Test 3.166 câu)}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{MultinomialNB (\code{fit\_prior=False}):} F1 $= 0.6894$ (+4.29\% vs gốc), train chỉ $0.51\text{s}$.
+        \item \textbf{LogisticRegression (+AddChi2):} F1 $= \hl{0.7462}$ (\#2), \hl{Test Acc đỉnh 89.39\%}.
+        \item \textbf{LinearSVM (+AddChi2+Platt):} F1 $= 0.7443$, \hl{5-Fold CV đỉnh 0.7592} ($1.36\text{s}$).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 12: CÂY ĐƠN OVERFIT -> ENSEMBLE (RF VS XGBOOST)
+% ------------------------------------------------------------------------------
+\begin{frame}{Từ Cây đơn Overfit đến Ensemble: Random Forest vs XGBoost}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=3.25cm,keepaspectratio]{ml_ensemble_dt_overfit.png}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=3.25cm,keepaspectratio]{ml_ensemble_features.png}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.25cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries\color{accent} Hai chẩn đoán định hình nhánh cây}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{Cây đơn học vẹt nặng:} DecisionTree (\code{max\_depth=None}) đạt Train $0.9980$ nhưng Val chỉ $0.6989$ (Gap \hl{+0.2991}) $\Rightarrow$ buộc dùng Ensemble.
+        \item \textbf{TF-IDF thưa thắng nén dày:} RandomForest trên TF-IDF (20k) đạt Val $0.7472$, bỏ xa Word2Vec ($0.6831$) và LSA ($0.6726$).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries\color{accent} Nâng cấp Mức 1: Bagging vs Boosting (Test)}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{RandomForest (\code{Chi2-3k + Entropy}):} Tránh chia nút mù trên ma trận thưa $\Rightarrow$ Test Macro-F1 $= 0.7320$, Acc $87.24\%$ (+3.95\%).
+        \item \textbf{XGBoost (\code{lossguide + L2 + Dampened}):} Val $0.7960$ $\Rightarrow$ \hl{Hạng \#1 Test: Macro-F1 = 0.7510}, đỉnh \hl{F1(Neu) = 0.4494}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 13: MẠNG NƠ-RON MLP & BẢNG TỔNG SẮP 6 MÔ HÌNH
+% ------------------------------------------------------------------------------
+\begin{frame}{Mạng Nơ-ron MLP (scikit-learn) và Bảng Tổng sắp 6 Mô hình}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=2.55cm,keepaspectratio]{mlp_ablation.png}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=2.55cm,keepaspectratio]{master_leaderboard_6models.png}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.14cm}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.14}
+  \begin{tabularx}{\textwidth}{C{0.45cm} Y R{1.05cm} C{2.15cm} R{1.05cm} R{1.15cm} R{1.1cm} R{0.95cm}}
+    \toprule
+    \textbf{\#} & \textbf{Mô hình (Nâng cấp Mức 1)} & \textbf{Val F1} & \textbf{5-Fold CV} & \textbf{Test F1} & \textbf{Test Acc} & \textbf{F1 (Neu)} & \textbf{Train} \\
+    \midrule
+    \hl{\#1} & \textbf{XGBoost} (\code{lossguide}, L2, $\sqrt{\cdot}$) & 0.7960 & $0.7514 \pm 0.012$ & \hl{0.7510} & 87.65\% & \hl{0.4494} & 30.57s \\
+    \#2 & \textbf{LogisticRegression} (\code{+AddChi2}) & 0.7833 & $0.7556 \pm 0.021$ & 0.7462 & \hl{89.39\%} & 0.4027 & 4.04s \\
+    \#3 & \textbf{LinearSVM} (\code{+AddChi2, Platt}) & \textbf{0.7968} & \hl{0.7592 $\pm$ 0.019} & 0.7443 & 89.17\% & 0.3987 & 1.36s \\
+    \#4 & MLP (\code{Chi2-3k, AddChi2}, \code{sklearn}) & 0.7808 & $0.7369 \pm 0.014$ & 0.7353 & 88.44\% & 0.3818 & 30.86s \\
+    \#5 & RandomForest (\code{Chi2-3k, Entropy}) & 0.7669 & $0.7349 \pm 0.022$ & 0.7320 & 87.24\% & 0.4039 & 1.78s \\
+    \#6 & MultinomialNB (\code{fit\_prior=False}) & 0.7707 & $0.7103 \pm 0.021$ & 0.6894 & 86.83\% & 0.2766 & \textbf{0.51s} \\
+    \midrule
+    -- & \textit{Mở rộng: SoftVote-3 (SVM + LR + XGB)} & 0.7898 & -- & \textbf{0.7641} & \textbf{89.58\%} & \textbf{0.4543} & -- \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 14: GIẢI THÍCH LIME, PHÂN TÍCH LỖI & QUYẾT ĐỊNH CHỌN MÔ HÌNH
+% ------------------------------------------------------------------------------
+\begin{frame}{Giải thích LIME, Phân tích Lỗi Test và Lựa chọn Mô hình}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=3.6cm,keepaspectratio]{lime_explanations.png}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=3.6cm,keepaspectratio]{error_analysis.png}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.22cm}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries\color{accent} Ma trận lựa chọn mô hình (Trade-off)}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textbf{Ưu tiên chất lượng \& lớp Neutral $\Rightarrow$ XGBoost (\#1):} Test Macro-F1 $0.7510$, F1 Neutral $0.4494$.
+        \item \textbf{Ưu tiên nhẹ, nhanh \& Acc $\Rightarrow$ LR (\#2) / SVM (\#3):} LR đỉnh Acc $89.39\%$; SVM chỉ $1.36\text{s}$, CV $0.7592$; tổ hợp \textbf{SoftVote-3} đạt \hl{0.7641}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries\color{accent} Chẩn đoán LIME \& 391 lỗi Test (12.35\%)}\\[3pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textbf{LIME (\code{split=r'\textbackslash s+'}):} Giữ trọn từ ghép và bắt đúng chữ \code{không} (\hl{+0.6145}) trong \textit{``rất không tốt''}.
+        \item \textbf{Bản chất lỗi:} \hl{50.13\%} lỗi (196/391) ở ranh giới Neutral; câu siêu ngắn $1\text{--}5$ từ sai tới \hl{20.65\%} (gấp đôi câu $>22$ từ).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 15: HỆ THỐNG WEB DEMO & KIẾN TRÚC MÃ NGUỒN
+% ------------------------------------------------------------------------------
+\begin{frame}{Hệ thống Web Demo (Streamlit 3 Tab) và Kiến trúc Mã nguồn}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}
+      \centering
+      \setlength{\fboxsep}{1.5pt}\setlength{\fboxrule}{0.4pt}%
+      \fcolorbox{rulegray}{white}{\includegraphics[width=0.96\textwidth,height=4.15cm,keepaspectratio]{web_tab1.png}}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \centering
+      \setlength{\fboxsep}{1.5pt}\setlength{\fboxrule}{0.4pt}%
+      \fcolorbox{rulegray}{white}{\includegraphics[width=0.96\textwidth,height=4.15cm,keepaspectratio]{web_tab3.png}}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.24cm}
+  \notebox{Kiến trúc gọn nhẹ: 6 module \code{src/} xoay quanh lớp \code{SentimentPredictor}}{%
+    \textbf{Web 3 Tab + CLI:} Tab 1 (câu đơn + giải thích từ khóa + đối chiếu 6 mô hình), Tab 2 (Leaderboard đọc trực tiếp JSON \code{results/}), Tab 3 (Batch CSV tự nhận diện bảng mã UTF-8/UTF-16/cp1258) và CLI \code{python -m src.predict}. \quad
+    \textbf{Đóng gói:} \code{models\_bundle.joblib} + \code{pytest tests/test\_smoke.py}.}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 16: CÁC KHÓ KHĂN THỰC TẾ & GIẢI PHÁP
+% ------------------------------------------------------------------------------
+\begin{frame}{Các Vấn đề Khó khăn Thực tế và Giải pháp Kiểm chứng}
+  \vspace*{0.08cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{L{4.5cm} Y}
+    \toprule
+    \textbf{Khó khăn thực tế gặp phải} & \textbf{Giải pháp kỹ thuật đã áp dụng và kết quả định lượng} \\
+    \midrule
+    1. \textit{Accuracy Paradox} \& dịch chuyển lớp Neutral (+31.42\%) & Đổi thước đo sang Macro-F1; tắt tiên nghiệm lệch cho NB (+4.29\%) và dùng Class Weight / Dampened $\sqrt{\cdot}$. \\[4pt]
+    2. Xóa nhầm từ phủ định làm đảo cực nghĩa câu & Phát hiện qua Ablation 5-Fold CV trên Train (đảo cực \textbf{584 câu OOF}); thiết kế kiến trúc 2 nhánh bảo toàn 100\% từ phủ định. \\[4pt]
+    3. Mất trắng luật Neutral \& \code{mlxtend} chạy chậm (289s) & Khai phá tập con 458 câu Neutral đối chiếu mẫu số toàn tập: giảm \textbf{289s $\to$ 0.24s}, ra 12 luật kèm Conviction / Kulczynski / IR. \\[4pt]
+    4. SMOTE nhiễu, nhân kép SVM \& lệch chiều \code{coef\_} & Dùng \code{AdditiveChi2Sampler(2)} + 1 tầng trọng số $\sqrt{\cdot}$ (Val 0.7968); vá kiểm tra khớp chiều trong \code{src/predict.py} rơi sạch về LOTO. \\[4pt]
+    5. Cây đơn Overfit, RF mù nút \& \code{StandardScaler} ở MLP & \code{Chi2-3k + Entropy} nâng RF lên 0.7320; XGBoost \code{lossguide + L2} đạt 0.7510; MLP thuần \code{sklearn} (\code{Chi2 + AddChi2}) đạt 0.7353. \\[4pt]
+    6. LIME cắt đôi từ ghép \& K-Means Euclid lệch độ dài & Cấu hình \code{split\_expression=r'\textbackslash s+'} cho LIME; chuẩn hóa $L_2$ thành \textbf{Spherical K-Means} đẩy Purity từ $0.7157 \to 0.7751$. \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 17: KHÁM PHÁ CHÍNH, HẠN CHẾ & KẾT LUẬN
+% ------------------------------------------------------------------------------
+\begin{frame}{Khám phá Chính, Hạn chế, Hướng Phát triển và Kết luận}
+  \begin{columns}[T]
+    \begin{column}{0.51\textwidth}
+      {\small\bfseries\color{accent} Bốn khám phá cốt lõi}\\[4pt]
+      \footnotesize
+      \begin{enumerate}\setlength{\itemsep}{5pt}
+        \item \textbf{NLP đúng ngữ cảnh \& Cosine:} Tách từ PyVi trước bỏ dấu + giữ phủ định thắng Raw trên 5/5 folds; Spherical K-Means đẩy Purity lên \hl{0.7751} (+5.94 điểm \%).
+        \item \textbf{Ánh xạ nhân $\chi^2$ \& tiên nghiệm Bayes:} \code{fit\_prior=False} cứu NB (+4.29\%); \code{AddChi2(2)} kéo đồng loạt LR, SVM và MLP tăng mạnh.
+        \item \textbf{6/6 mô hình đều cải thiện trên Test:} Tinh chỉnh đúng bản chất từng họ mô hình mang lại bước nhảy ổn định, XGBoost giữ hạng \#1 ($0.7510$).
+        \item \textbf{Linh hoạt triển khai \& tổ hợp:} XGBoost mạnh nhất lớp hiếm; LR/SVM nhẹ và nhanh; tổ hợp \textbf{SoftVote-3} đạt \hl{0.7641} (Acc $89.58\%$).
+      \end{enumerate}
+    \end{column}
+
+    \begin{column}{0.46\textwidth}
+      {\small\bfseries\color{accent} Hạn chế và hướng phát triển}\\[4pt]
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{5pt}
+        \item \textbf{Hạn chế:} Lớp Neutral còn rất ít (4.01\%); câu siêu ngắn $1\text{--}5$ từ sai $20.65\%$; TF-IDF $(1,2)$ chưa hiểu sâu câu khen dùng lối nói phủ định/so sánh phức tạp và chịu thiên lệch chủ đề Facility.
+        \item \textbf{Hướng mở rộng:} Bổ sung dữ liệu lớp Neutral, đóng gói SoftVote-3 / Stacking kèm đặc trưng cấu trúc câu, và mở rộng sang mô hình ngôn ngữ ngữ cảnh tiếng Việt (\textbf{PhoBERT}).
+      \end{itemize}
+
+      \vspace*{0.55cm}
+      \noindent\textcolor{accent}{\rule{1.2cm}{1.5pt}}\textcolor{rulegray}{\rule{\dimexpr\linewidth-1.2cm\relax}{0.4pt}}\\[6pt]
+      {\small\bfseries\color{ink} Cảm ơn Thầy/Cô và Hội đồng đã lắng nghe!}\\[2pt]
+      {\footnotesize\color{muted} Nhóm xin sẵn sàng trao đổi và trả lời câu hỏi phản biện.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

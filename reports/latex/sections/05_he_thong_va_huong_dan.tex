@@ -1,0 +1,56 @@
+\section{Chức năng Hệ thống và Hướng dẫn Sử dụng}
+
+\subsection{Giao diện Web Demo tương tác (Streamlit -- 3 phân hệ)}
+Ứng dụng demo (\code{app/\allowbreak streamlit\_app.py}) nạp đồng bộ cả 6 pipeline đã huấn luyện từ \code{models/\allowbreak models\_bundle.joblib} thông qua lớp trung tâm \code{SentimentPredictor} (\code{src/predict.py}), chia thành 3 phân hệ rõ ràng:
+
+\begin{itemize}
+  \item \textbf{Tab 1 -- Dự đoán và so sánh 6 mô hình (Hình~\ref{fig:web_tab1}):} Cho phép nhập tự do hoặc chọn nhanh 4 câu mẫu (Khen, Chê, Trung tính, Câu ghép/Phủ định); hiển thị chuỗi sau tiền xử lý \code{text\_for\_ml}, nhãn dự đoán, xác suất 3 lớp, top từ khóa đóng góp và bảng đối chiếu đồng thời cả 6 mô hình.
+  \item \textbf{Tab 2 -- Bảng xếp hạng thực nghiệm (Hình~\ref{fig:web_tab2}):} Đọc trực tiếp tệp JSON chấm điểm trong \code{results/} để hiển thị bảng tổng sắp Macro-F1, Accuracy, F1 (Neutral) và biểu đồ đánh đổi thời gian huấn luyện.
+  \item \textbf{Tab 3 -- Dự đoán hàng loạt CSV (Hình~\ref{fig:web_tab3}):} Tải lên tệp CSV chứa cột \code{sentence} (hỗ trợ tự nhận diện UTF-8, UTF-16, cp1258), chạy suy luận theo lô bằng mô hình tùy chọn, vẽ biểu đồ phân bố kết quả và tải xuống \code{uit\_vsfc\_predictions.csv}.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \framedfig{0.72\textwidth}{web_tab1.png}
+  \caption{Giao diện Web Tab 1: dự đoán câu đơn, giải thích từ khóa và đối chiếu đồng thời 6 mô hình.}
+  \label{fig:web_tab1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \framedfig{0.96\textwidth}{web_tab2.png}
+    \caption{Tab 2: Bảng xếp hạng thực nghiệm từ \code{results/}.}
+    \label{fig:web_tab2}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \framedfig{0.96\textwidth}{web_tab3.png}
+    \caption{Tab 3: Xử lý hàng loạt CSV và xuất kết quả.}
+    \label{fig:web_tab3}
+  \end{subfigure}
+  \caption{Hai phân hệ theo dõi kết quả thực nghiệm (Tab 2) và gán nhãn hàng loạt theo lô CSV (Tab 3).}
+\end{figure}
+
+\subsection{Hướng dẫn cài đặt, chạy CLI và Web Demo}
+Hướng dẫn đầy đủ được đóng gói trong \code{readme.txt} tại thư mục gốc dự án. Quy trình cài đặt và kiểm chạy nhanh gồm 4 bước:
+
+\begin{lstlisting}[language=bash]
+# 1. Tao moi truong ao va cai dat thu vien (Python 3.11+)
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+
+# 2. Tai va tien xu ly 2 nhanh du lieu UIT-VSFC (tao data/processed/*.parquet)
+python -m src.data_loader
+
+# 3. Du doan nhanh qua dong lenh (CLI) tren ca 6 mo hinh
+python -m src.predict --model all \
+  "Thay giang rat nhiet tinh nhung phong may hoi nong colonsad"
+
+# 4. Khoi chay Web Demo Streamlit va kiem thu nhanh (Smoke Test)
+streamlit run app/streamlit_app.py
+pytest tests/test_smoke.py -v
+\end{lstlisting}
