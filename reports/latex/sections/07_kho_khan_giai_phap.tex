@@ -1,22 +1,33 @@
-\section{Các Vấn đề Khó khăn Gặp phải và Cách Giải quyết}
+\section{Khó khăn và cách giải quyết}
 
-Trong quá trình thực nghiệm trực tiếp từ dữ liệu thô, nhóm đã gặp và xử lý định lượng \textbf{6 vấn đề kỹ thuật thực tế} ảnh hưởng trực tiếp tới độ chính xác và thời gian chạy (Bảng~\ref{tab:challenges}).
+\subsection{Mất cân bằng dữ liệu và lựa chọn thước đo}
+Tập Train chỉ có 458 câu Neutral trên tổng số 11.426 câu (4,01\%). Kết quả ban đầu của Logistic Regression cho thấy khi chưa xử lý mất cân bằng lớp, Accuracy trên Validation đạt 91,09\%, nhưng Recall của Neutral chỉ đạt 9,59\%. Nếu chỉ dựa vào Accuracy để đánh giá, nhóm có thể bỏ qua vấn đề nhận diện phản hồi trung tính.
 
-\begin{table}[H]
-  \centering
-  \caption{Tổng hợp 6 khó khăn thực tế đã gặp, nguyên nhân gốc rễ và giải pháp kiểm chứng.}
-  \label{tab:challenges}
-  \small
-  \begin{tabularx}{\textwidth}{L{3.4cm} L{4.6cm} Y}
-    \toprule
-    \textbf{Vấn đề gặp phải} & \textbf{Nguyên nhân gốc rễ} & \textbf{Cách giải quyết và kết quả} \\
-    \midrule
-    1. Accuracy cao giả tạo (\textit{Accuracy Paradox}) và lệch lớp Neutral & Lớp Neutral chỉ chiếm 4.01\% Train nhưng tăng lên 5.27\% Test; mô hình bỏ qua Neutral vẫn đạt $\approx 91\%$ Accuracy. & Đổi thước đo chính sang Macro-F1; áp dụng Class Weight / Dampened nâng Recall (Neu) của LR từ \textbf{9.59\% $\to$ 54.79\%}. \\[4pt]
-    2. Đảo ngược nghĩa câu khi dùng stopwords tải sẵn & Danh sách stopwords phổ thông xóa luôn \code{không}, \code{chưa}, \code{thiếu} -- phá vỡ phạm vi phủ định, biến câu chê thành câu khen. & Kiểm chứng Ablation 5-Fold CV trên Train (CV5 F1 tụt từ 0.7254 còn 0.6745, đảo cực \textbf{584 câu OOF}); tách 2 nhánh bảo toàn 100\% từ phủ định. \\[4pt]
-    3. Mất trắng luật Neutral và \code{mlxtend} chạy chậm (289s) & Ngưỡng chung (\code{sup=0.008, conf=0.65}) loại sạch Neutral; hạ \code{sup=0.0015} toàn cục khiến \code{fpgrowth} tốn $\approx 5$ phút. & Viết nhánh \code{\_mine\_target\_sentiment\_fast} chạy \code{fpgrowth} trên 458 câu Neutral rồi đối chiếu mẫu số toàn tập: giảm từ \textbf{289s $\to$ 0.24s}, ra \textbf{12 luật} Lift tới \textbf{23.56$\times$}. \\[4pt]
-    4. SMOTE nhiễu và lỗi lệch chiều \code{explain\_keywords} & SMOTE nội suy nhiễu trên 25.000 chiều thưa; \code{AdditiveChi2Sampler(2)} mở rộng số cột lên $3\times$ làm lệch chỉ số \code{coef\_} của LogisticRegression. & Dùng \code{AdditiveChi2Sampler(2)} + tinh chỉnh lưới $(C, w_{\text{Neu}})$; vá kiểm tra khớp chiều trong \code{src/predict.py} để chuyển sạch về Leave-One-Token-Out. \\[4pt]
-    5. Cây đơn Overfit, RF mù nút và \code{StandardScaler} ở MLP & DecisionTree sâu học vẹt (0.9980 vs 0.6989); RF trên 20k chiều bị \code{sqrt} gặp toàn 0; \code{StandardScaler} khuếch đại nhiễu các chiều SVD đuôi. & Lọc \code{Chi2-3k + Entropy} kéo RF lên 0.7320 (Acc 87.24\%); XGBoost \code{lossguide+L2} (0.7510); MLP thuần \code{sklearn} (\code{Chi2+AddChi2}) đạt 0.7353. \\[4pt]
-    6. LIME cắt từ ghép và K-Means Euclid lệch độ dài & LIME mặc định cắt dấu gạch dưới; K-Means Euclid chịu nhiễu biên độ độ dài câu trên không gian văn bản. & Truyền \code{split\_expression=r'\textbackslash s+'} cho LIME; thêm \code{Normalizer(l2)} thành \textbf{Spherical K-Means} đẩy Purity từ $0.7157 \to 0.7751$. \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+Nhóm thử hai phương án là tăng số lượng mẫu lớp thiểu số bằng SMOTE và điều chỉnh trọng số của từng lớp (Class Weight). Với cùng mô hình Logistic Regression, SMOTE nâng Macro-F1 trên Validation từ 0,6776 lên 0,7473, còn Class Weight nâng chỉ số này lên 0,7628 và Recall của Neutral lên 54,79\%. Nhóm chọn cách điều chỉnh trọng số vì đạt kết quả tốt hơn trong thí nghiệm, đồng thời không cần sinh thêm các vector văn bản nhân tạo. Macro-F1 được sử dụng làm thước đo chính trong các bước lựa chọn mô hình tiếp theo. Việc nhận diện Neutral vẫn còn hạn chế: ngay cả với XGBoost, F1 của lớp này trên Test chỉ đạt 0,4494.
+
+\subsection{Tiền xử lý làm mất thông tin cảm xúc}
+Việc loại bỏ từ dừng trong tiếng Việt cần được cân nhắc theo mục đích của bài toán. Những từ như “không”, “chưa” thường xuất hiện trong nhiều câu nhưng có thể đảo ngược ý nghĩa của các từ đứng sau. Chẳng hạn, câu “chưa hiệu quả” khi bỏ từ phủ định chỉ còn “hiệu quả”, khiến mô hình dễ dự đoán thành Positive.
+
+Để kiểm tra ảnh hưởng này, nhóm thực hiện thí nghiệm với năm cấu hình tiền xử lý bằng Stratified 5-Fold CV trên tập Train. Cấu hình chuẩn giữ lại từ phủ định đạt Macro-F1 trung bình 0,7254, còn cấu hình lọc mở rộng, trong đó loại cả từ phủ định, từ chỉ mức độ và từ chuyển ý, chỉ đạt 0,6745. Có 584 câu được dự đoán đúng ở cấu hình chuẩn nhưng bị đảo cực giữa Positive và Negative trong các dự đoán ngoài fold. Từ đó, nhóm tách tiền xử lý thành hai nhánh: nhánh học máy giữ lại thông tin cần thiết để nhận diện cảm xúc; nhánh khai phá loại bớt các từ ít giá trị để giảm số lượng tập mục cần xét, nhưng vẫn bảo toàn các từ phủ định quan trọng.
+
+\subsection{Khai phá luật hiếm và chi phí tính toán}
+Khi chạy FP-Growth với ngưỡng support chung là 0,008, nhóm thu được 391 luật kết hợp nhưng không có luật nào với kết luận Neutral. Việc giảm ngưỡng support trên toàn bộ tập dữ liệu lại sinh ra nhiều tập mục ứng viên và làm thời gian khai phá tăng mạnh.
+
+Nhóm tìm các tập từ ứng viên trước trên 458 giao dịch thuộc lớp Neutral. Sau đó, support và confidence của từng luật được tính lại theo toàn bộ tập Train để các chỉ số có ý nghĩa trên cùng quy mô dữ liệu. Thời gian xử lý được ghi nhận giảm từ khoảng 289 giây xuống 0,24 giây và thu được 12 luật Neutral. Trong đó có luật đạt lift 23,56 nhưng chỉ xuất hiện ở 17 giao dịch. Vì vậy, các luật hiếm được sử dụng để tìm hiểu đặc điểm dữ liệu, chưa đủ căn cứ làm quy tắc phân loại độc lập.
+
+\subsection{Biểu diễn văn bản và khả năng tổng quát hóa}
+Decision Tree không giới hạn độ sâu đạt Macro-F1 0,9980 trên Train nhưng chỉ đạt 0,6989 trên Validation. Kết quả này cho thấy cây có nguy cơ học quá sát dữ liệu huấn luyện. Ngoài ra, vector TF-IDF có hàng chục nghìn chiều và phần lớn giá trị bằng 0, gây khó khăn cho việc chọn thuộc tính của các mô hình cây.
+
+Nhóm thử biểu diễn LSA và Word2Vec, nhưng cả hai phương án đều cho kết quả Validation thấp hơn TF-IDF trong thí nghiệm so sánh đặc trưng. Vì vậy, nhóm giữ TF-IDF, chọn 3.000 đặc trưng bằng $\chi^2$ cho Random Forest và điều chỉnh các tham số của cây. Macro-F1 của Random Forest trên Validation tăng từ 0,7143 lên 0,7669. Đối với XGBoost, giảm mức trọng số dành cho lớp hiếm và điều chỉnh cấu trúc cây, kết hợp điều chuẩn L2, đem lại Macro-F1 Validation đạt 0,7960.
+
+Với MLP, nhóm cũng thử nhiều phương án biểu diễn và chuẩn hóa, bao gồm LSA, lựa chọn đặc trưng và ánh xạ Additive Chi2. Cấu hình kết hợp chọn đặc trưng $\chi^2$ và Additive Chi2 đạt Macro-F1 Validation 0,7808. Các kết quả này cho thấy cần đánh giá phương pháp biểu diễn văn bản cùng với từng thuật toán và các siêu tham số của nó.
+
+\subsection{Phân cụm và giải thích văn bản}
+Trong bài toán phân cụm, nhóm nhận thấy khoảng cách Euclid trên vector LSA chịu ảnh hưởng của độ lớn vector. Nhóm thử chuẩn hóa $L_2$ trước khi phân cụm để giảm ảnh hưởng này. Với cùng số cụm $K=4$, độ thuần nhất theo nhãn cảm xúc (Purity) tăng từ 0,7157 lên 0,7751. Tuy nhiên, kết quả phân cụm theo chủ đề không cải thiện tương ứng; do đó, việc chọn cách biểu diễn và khoảng cách cần phụ thuộc vào mục tiêu phân cụm.
+
+Khi sử dụng LIME để phân tích từng dự đoán, cách tách từ mặc định cũng có thể làm mất các từ ghép đã được PyVi nối bằng dấu gạch dưới, chẳng hạn như \code{nhiệt\_tình}. Nhóm điều chỉnh cách tách token của LIME theo khoảng trắng để đơn vị giải thích phù hợp với đơn vị đầu vào của mô hình.
+
+\subsection{Đồng bộ giữa thực nghiệm và ứng dụng}
+Khi chuyển mô hình từ notebook sang hệ thống dự đoán, nhóm cần bảo đảm suy luận sử dụng đúng quy trình tiền xử lý và các phép biến đổi đặc trưng đã học. Đặc biệt, Logistic Regression có thêm bước Additive Chi2 khiến số chiều đầu vào của bộ phân loại khác số chiều TF-IDF ban đầu. Vì thế, việc gán trực tiếp từng hệ số của mô hình cho một từ trong từ điển TF-IDF có thể cho kết quả giải thích sai.
+
+Nhóm đóng gói các phép biến đổi đặc trưng và bộ phân loại dưới dạng pipeline, đồng thời tập trung việc tiền xử lý, nạp mô hình và dự đoán vào lớp \code{SentimentPredictor}. Khi các hệ số không thể ánh xạ trực tiếp về từ, hệ thống sử dụng Leave-One-Token-Out: bỏ lần lượt từng từ khỏi câu đã tiền xử lý rồi đo sự thay đổi xác suất của nhãn dự đoán ban đầu. Cách này dùng được cho cả bốn mô hình và tránh hiển thị sai tên đặc trưng. Tuy nhiên, mức đóng góp thu được chỉ phản ánh ảnh hưởng cục bộ của từ đối với dự đoán.

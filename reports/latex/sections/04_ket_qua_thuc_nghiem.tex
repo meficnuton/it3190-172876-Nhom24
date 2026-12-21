@@ -1,269 +1,296 @@
+\clearpage
+\section{Kết quả thực nghiệm và phân tích lỗi}
+\label{sec:results}
+\subsection{Ảnh hưởng của tiền xử lý đến dự đoán}
+\label{sec:pre_results}
 
-\section{Kết quả Thực nghiệm và Đánh giá Hiệu năng}
-\label{sec:ket-qua-thuc-nghiem}
+Kết quả đối chứng tiền xử lý được trình bày ở Mục~\ref{sec:exp_pre} và Bảng~\ref{tab:ablation}. Nhánh phân loại đạt Macro-F1 cao nhất và vượt câu gốc trên cả năm fold. Việc chỉ dùng một mô hình Logistic Regression trong thí nghiệm này giúp giữ cố định thuật toán khi so sánh các phương án tiền xử lý.
 
-Trong phần này, chúng tôi trình bày kết quả thực nghiệm của ba mô hình học máy tuyến tính và xác suất thuộc lượt triển khai TV4, bao gồm Multinomial Naive Bayes, Logistic Regression và Linear Support Vector Machine (Linear SVM). Các mô hình được đánh giá trên cùng bộ dữ liệu UIT-VSFC và sử dụng chung quy trình tiền xử lý nhằm đảm bảo tính công bằng trong so sánh.
+Kết quả ở Bảng~\ref{tab:flipped} cho thấy việc lọc rộng các từ phủ định, từ chỉ mức độ và từ chuyển ý có thể làm đảo nhãn cảm xúc. Vì các nhóm từ này được loại cùng lúc, không thể quy toàn bộ 584 trường hợp đảo nhãn cho riêng từ phủ định. Nhóm sử dụng cùng cột \code{text\_for\_ml} để so sánh bốn mô hình ở các thí nghiệm tiếp theo; ảnh hưởng của tiền xử lý mới được kiểm chứng trực tiếp với Logistic Regression.
 
-Quá trình thực nghiệm được chia thành ba giai đoạn: tìm kiếm cấu hình bằng Stratified 5-Fold Cross-validation trên tập huấn luyện, lựa chọn cấu hình dựa trên tập Validation và đánh giá cuối cùng trên tập Test. Trong đó, Macro-F1 được sử dụng làm chỉ số chính để lựa chọn mô hình do dữ liệu có sự mất cân bằng đáng kể giữa ba lớp cảm xúc.
-
-\subsection{Thiết lập thực nghiệm}
-
-\subsubsection{Dữ liệu và quy trình đánh giá}
-
-Các mô hình sử dụng đặc trưng văn bản từ cột \code{text\_for\_ml}, trong đó các từ phủ định được giữ lại nhằm bảo toàn thông tin ngữ nghĩa quan trọng đối với bài toán phân loại cảm xúc.
-
-Bộ dữ liệu được chia thành ba tập độc lập:
-
-\begin{table}[H]
-    \centering
-    \caption{Phân chia dữ liệu phục vụ thực nghiệm TV4}
-    \label{tab:tv4-data-split}
-    \begin{tabularx}{0.8\textwidth}{Xrr}
-        \toprule
-        \textbf{Tập dữ liệu} & \textbf{Số lượng mẫu} & \textbf{Tỷ lệ} \\
-        \midrule
-        Train      & 11.426 & 70,63\% \\
-        Validation & 1.583  & 9,79\% \\
-        Test       & 3.166  & 19,58\% \\
-        \midrule
-        \textbf{Tổng cộng} & \textbf{16.175} & \textbf{100\%} \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-Tỷ lệ phân bố nhãn cảm xúc trong tập huấn luyện lần lượt là 46,60\% Negative, 4,01\% Neutral và 49,39\% Positive. Lớp Neutral chiếm tỷ lệ rất nhỏ so với hai lớp còn lại, tạo ra thách thức đáng kể đối với các mô hình phân loại.
-
-Để đảm bảo tính nhất quán trong quá trình đánh giá, chúng tôi áp dụng các nguyên tắc sau:
-
-\begin{itemize}
-    \item Sử dụng Stratified 5-Fold Cross-validation trên tập Train để duy trì tỷ lệ phân bố nhãn giữa các fold.
-    \item Các bước trích xuất đặc trưng và biến đổi dữ liệu được đặt bên trong Pipeline để tránh hiện tượng rò rỉ dữ liệu giữa các fold.
-    \item Chỉ sử dụng tập Train để huấn luyện và tìm kiếm cấu hình thông qua Cross-validation.
-    \item Sử dụng tập Validation để so sánh các cấu hình và lựa chọn mô hình phù hợp.
-    \item Tập Test chỉ được sử dụng cho đánh giá cuối cùng sau khi đã lựa chọn cấu hình, không tham gia vào quá trình điều chỉnh siêu tham số.
-\end{itemize}
-
-\subsubsection{Các mô hình và không gian tìm kiếm}
-
-Ba mô hình được triển khai có đặc điểm và cách tiếp cận khác nhau:
-
-\begin{itemize}
-    \item \textbf{Multinomial Naive Bayes:} Sử dụng hai phương pháp biểu diễn văn bản Bag-of-Words (BoW) và TF-IDF với n-gram từ 1 đến 2, giới hạn tối đa 15.000 đặc trưng. Các siêu tham số được khảo sát gồm \code{alpha} $\in \{0.01, 0.05, 0.1, 0.5, 1.0\}$ và \code{fit\_prior} $\in \{\text{True}, \text{False}\}$.
-    
-    \item \textbf{Logistic Regression:} Sử dụng TF-IDF với n-gram từ 1 đến 2, tối đa 15.000 đặc trưng và \code{sublinear\_tf=True}. Sau bước trích xuất đặc trưng, mô hình áp dụng \code{AdditiveChi2Sampler} với \code{sample\_steps=2}. Các giá trị $C$ được khảo sát gồm $\{0.5, 1, 2, 5\}$ cùng ba chiến lược trọng số lớp: mặc định, \code{balanced} và trọng số điều chỉnh $\{0:1, 1:4.5, 2:1\}$.
-    
-    \item \textbf{Linear SVM:} Sử dụng cùng phương pháp biểu diễn TF-IDF và biến đổi đặc trưng như Logistic Regression. Bộ phân loại cơ sở là \code{LinearSVC}, kết hợp \code{CalibratedClassifierCV} với phương pháp hiệu chỉnh xác suất \code{sigmoid} và 3-fold calibration. Các giá trị $C$ được khảo sát gồm $\{0.25, 0.5, 1.0\}$ cùng hai chiến lược trọng số lớp: mặc định và trọng số điều chỉnh $\{0:1, 1:4.5, 2:1\}$.
-\end{itemize}
-
-Đối với Logistic Regression và Linear SVM, việc tăng trọng số cho lớp Neutral nhằm giảm ảnh hưởng của sự mất cân bằng dữ liệu. Tuy nhiên, mức trọng số cần được lựa chọn thực nghiệm vì việc tăng trọng số quá lớn có thể làm giảm khả năng phân loại chính xác hai lớp còn lại.
-
-\subsection{Kết quả Cross-validation trên tập Train}
-
-Kết quả Cross-validation được sử dụng để đánh giá khả năng tổng quát hóa của các cấu hình trên nhiều tập con dữ liệu khác nhau. Bảng \ref{tab:tv4-cv-results} trình bày cấu hình có Macro-F1 trung bình tốt nhất trong không gian tìm kiếm của từng mô hình.
+\subsection{Kết quả khai phá trên tập huấn luyện}
+\label{sec:exp_mining}
+\subsubsection{Luật kết hợp theo nhãn cảm xúc}
+Với ngưỡng chung ở Mục~\ref{sec:mining_design}, nhóm thu được 391 luật, gồm 237 luật Negative và 154 luật Positive. Không có luật Neutral nào đạt các ngưỡng này. Khi tìm riêng trên lớp Neutral, nhóm thu được 12 luật.
 
 \begin{table}[H]
-    \centering
-    \caption{Kết quả cấu hình tốt nhất qua Stratified 5-Fold Cross-validation}
-    \label{tab:tv4-cv-results}
-    \small
-    \begin{tabularx}{\textwidth}{lYrrr}
-        \toprule
-        \textbf{Mô hình} & \textbf{Cấu hình tốt nhất} & \textbf{Macro-F1} & \textbf{Độ lệch chuẩn} & \textbf{Accuracy} \\
-        \midrule
-        Multinomial NB
-        & BoW, $\alpha=0.01$, \code{fit\_prior=False}
-        & 0.7188 & 0.0107 & 0.8806 \\
-        
-        Logistic Regression
-        & $C=1.0$, trọng số Neutral 4.5
-        & \textbf{0.7564} & 0.0188 & 0.9070 \\
-        
-        Linear SVM
-        & $C=0.5$, trọng số Neutral 4.5
-        & 0.7134 & 0.0189 & \textbf{0.9127} \\
-        \bottomrule
-    \end{tabularx}
+  \centering
+  \caption{Một số luật trên Train. Số câu là số giao dịch thỏa cả tiền đề và kết luận.}
+  \label{tab:rules}
+  \small
+  \begin{tabularx}{\textwidth}{Y C{1.7cm} R{1.1cm} R{1.5cm} R{1.3cm} R{1.3cm} R{2.1cm}}
+    \toprule
+    \textbf{Tiền đề} & \textbf{Cảm xúc} & \textbf{Số câu} & \textbf{Conf.} & \textbf{Lift} & \textbf{Conv} & \textbf{Kulc / IR} \\
+    \midrule
+    \code{nhiệt\_tình, vui\_tính} & Positive & 109 & 100.0\% & 2.02$\times$ & $\infty$ & 0.510 / 0.98 \\
+    \code{dễ, vui\_tính} & Positive & 93 & 100.0\% & 2.02$\times$ & $\infty$ & 0.508 / 0.98 \\
+    \code{Facility, cần} & Negative & 99 & 100.0\% & 2.15$\times$ & $\infty$ & 0.509 / 0.98 \\
+    \code{môn\_học, nên} & Negative & 130 & 99.2\% & 2.13$\times$ & 69.95 & 0.508 / 0.98 \\
+    \midrule
+    \code{Others, có, ý\_kiến} & \textbf{Neutral} & \textbf{17} & \textbf{94.4\%} & \textbf{23.56$\times$} & \textbf{17.28} & \textbf{0.491 / 0.96} \\
+    \code{Others, không, ý\_kiến} & \textbf{Neutral} & \textbf{21} & \textbf{91.3\%} & \textbf{22.78$\times$} & \textbf{11.04} & \textbf{0.479 / 0.95} \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-Logistic Regression đạt Macro-F1 cao nhất, bằng 0.7564, cho thấy mô hình có khả năng cân bằng hiệu quả hơn giữa các lớp cảm xúc trong quá trình Cross-validation. Linear SVM đạt Accuracy cao nhất, bằng 0.9127, nhưng Macro-F1 chỉ đạt 0.7134. Điều này cho thấy Accuracy cao chưa chắc đồng nghĩa với khả năng phân loại đồng đều trên tất cả các lớp.
+Trong chủ đề Others, 18 câu chứa đồng thời \code{có} và \code{ý\_kiến}, trong đó 17 câu mang nhãn Neutral (Bảng~\ref{tab:rules}). Độ tin cậy đạt $17/18=94.4\%$, nhưng độ bao phủ chỉ là $17/458=3.71\%$ số câu Neutral trên Train.
 
-Multinomial Naive Bayes có độ lệch chuẩn Macro-F1 thấp nhất trong ba mô hình, bằng 0.0107. Kết quả này thể hiện mức độ ổn định tương đối giữa các fold, mặc dù điểm Macro-F1 trung bình thấp hơn Logistic Regression.
+\subsubsection{Phân cụm theo nội dung phản hồi}
+Sau khi giảm xuống 50 chiều, LSA giữ lại 18.31\% phương sai. Với $K=4$, chuẩn hóa vector trước khi chạy K-Means làm độ thuần khiết theo cảm xúc tăng từ 0.7157 lên 0.7751. Trong khi đó, độ thuần khiết theo chủ đề vẫn bằng 0.7147, đúng bằng tỷ lệ chủ đề phổ biến nhất trên Train. 
 
-\subsubsection{So sánh Bag-of-Words và TF-IDF}
-
-Đối với Multinomial Naive Bayes, chúng tôi tiến hành so sánh hai phương pháp biểu diễn văn bản Bag-of-Words và TF-IDF. Hình \ref{fig:tv4-bow-tfidf} trình bày Macro-F1 Cross-validation tốt nhất thu được từ mỗi phương pháp.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.75\textwidth]{ml_linear_bow_vs_tfidf.png}
-    \caption{So sánh Macro-F1 Cross-validation tốt nhất giữa Bag-of-Words và TF-IDF đối với Multinomial Naive Bayes}
-    \label{fig:tv4-bow-tfidf}
-\end{figure}
-
-Kết quả cho thấy cấu hình Bag-of-Words đạt Macro-F1 Cross-validation cao nhất là 0.7188, nhỉnh hơn cấu hình TF-IDF tương ứng đạt 0.7147. Tuy nhiên, kết quả Cross-validation chỉ phản ánh hiệu quả trung bình trên các fold của tập Train. Việc lựa chọn cấu hình cuối cùng vẫn cần căn cứ vào kết quả đánh giá trên tập Validation.
-
-\subsubsection{Ảnh hưởng của chiến lược xử lý mất cân bằng}
-
-Đối với Logistic Regression và Linear SVM, chúng tôi khảo sát ảnh hưởng của các chiến lược trọng số lớp nhằm cải thiện khả năng nhận diện lớp Neutral. Ba chiến lược được xem xét trong thực nghiệm là trọng số mặc định, \code{balanced} và trọng số điều chỉnh riêng cho lớp Neutral.
+Ở $K=6$, độ thuần khiết theo chủ đề đạt 0.7490. Chia nhỏ cụm cũng có thể làm tăng chỉ số này, nên riêng chênh lệch trên chưa đủ để kết luận sáu cụm phù hợp hơn. Hình~\ref{fig:tsne} biểu diễn cùng 2.500 câu với hai cách tô màu. Độ thuần khiết được tính trên toàn bộ Train trong không gian LSA trước khi chiếu xuống hai chiều.
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{ml_linear_imbalance.png}
-    \caption{So sánh Macro-F1 Cross-validation giữa các chiến lược trọng số lớp của Logistic Regression và Linear SVM}
-    \label{fig:tv4-imbalance}
+  \centering
+  \includegraphics[width=0.96\textwidth]{mining_tsne_clusters.png}
+  \caption{Phép chiếu t-SNE theo cảm xúc (trái) và chủ đề (phải). Nhãn “Spherical” trong hình chỉ K-Means trên đầu vào đã chuẩn hóa.}
+  \label{fig:tsne}
 \end{figure}
 
-Kết quả cho thấy chiến lược tăng trọng số lớp Neutral lên 4.5 lần mang lại cấu hình tốt nhất cho cả hai mô hình trong không gian tìm kiếm đã khảo sát. Điều này cho thấy việc điều chỉnh trọng số lớp có thể giúp mô hình chú ý nhiều hơn đến lớp thiểu số.
-
-Tuy nhiên, hiệu quả của chiến lược này không hoàn toàn giống nhau giữa các mô hình. Logistic Regression đạt Macro-F1 Cross-validation cao hơn rõ rệt so với Linear SVM khi sử dụng cùng chiến lược trọng số. Do đó, việc lựa chọn mô hình cần xem xét đồng thời khả năng nhận diện lớp thiểu số thay vì chỉ dựa trên Accuracy.
-
-\subsection{Đánh giá và lựa chọn mô hình trên tập Validation}
-
-Sau khi hoàn tất quá trình tìm kiếm siêu tham số trên tập Train, các cấu hình được huấn luyện lại trên toàn bộ tập Train và đánh giá trên tập Validation. Bảng \ref{tab:tv4-validation-results} trình bày kết quả của cấu hình được lựa chọn cho từng mô hình.
+\subsection{Hồi quy logistic}
+\label{sec:exp_repr}
+\subsubsection{Biểu diễn văn bản và cân bằng lớp}
+Trong Bảng~\ref{tab:lr_inputs}, các dòng 1--3 thay đổi biểu diễn với cùng trọng số cân bằng. Các dòng 3--5 giữ biểu diễn cố định để khảo sát cách cân bằng lớp. Cả năm cấu hình dùng $C=1$.
 
 \begin{table}[H]
-    \centering
-    \caption{Kết quả đánh giá các mô hình trên tập Validation}
-    \label{tab:tv4-validation-results}
-    \small
-    \begin{tabularx}{\textwidth}{lrrrrr}
-        \toprule
-        \textbf{Mô hình} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} & \textbf{Neutral F1} & \textbf{Neutral Recall} \\
-        \midrule
-        Multinomial NB & 0.8812 & 0.7526 & 0.8829 & 0.4516 & 0.4795 \\
-        Logistic Regression & 0.9084 & \textbf{0.7870} & \textbf{0.9096} & \textbf{0.5032} & \textbf{0.5342} \\
-        Linear SVM & \textbf{0.9116} & 0.7317 & 0.9020 & 0.3368 & 0.2192 \\
-        \bottomrule
-    \end{tabularx}
+  \centering
+  \caption{Hồi quy logistic trên Validation. Recall và F1 ở hai cột cuối tính cho Neutral.}
+  \label{tab:lr_inputs}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lYlrrrr@{}}
+    \toprule
+    & Biểu diễn & Cân bằng lớp & Macro-F1 & Accuracy & Recall & F1 \\
+    \midrule
+    1 & BoW $(1,1)$ & Trọng số & 0.7382 & 0.8667 & -- & 0.4049 \\
+    2 & TF-IDF $(1,1)$ & Trọng số & 0.7269 & 0.8604 & -- & 0.3780 \\
+    3 & TF-IDF $(1,2)$ & Trọng số & \textbf{0.7628} & 0.8926 & 0.5479 & 0.4520 \\
+    4 & TF-IDF $(1,2)$ & Không & 0.6776 & 0.9109 & 0.0959 & 0.1728 \\
+    5 & TF-IDF $(1,2)$ & SMOTE & 0.7473 & 0.8888 & 0.5205 & 0.4043 \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip\footnotesize Dấu gạch ngang chỉ giá trị không được lưu trong kết quả thí nghiệm.
 \end{table}
 
-Trên tập Validation, Logistic Regression đạt Macro-F1 cao nhất, bằng 0.7870, đồng thời có Weighted-F1 cao nhất là 0.9096. Đáng chú ý, mô hình cũng đạt Neutral F1 bằng 0.5032 và Neutral Recall bằng 0.5342, tốt hơn hai mô hình còn lại.
+Với unigram $(1,1)$, BoW đạt Macro-F1 cao hơn TF-IDF. TF-IDF vượt BoW khi bổ sung bigram $(1,2)$ và tăng giới hạn từ điển từ 20.000 lên 25.000. Hai yếu tố thay đổi cùng lúc nên chưa thể tách riêng mức cải thiện do bigram.
 
-Linear SVM đạt Accuracy cao nhất, bằng 0.9116, nhưng Neutral Recall chỉ đạt 0.2192. Điều này có nghĩa là mô hình bỏ sót một tỷ lệ lớn các mẫu thuộc lớp Neutral. Vì vậy, nếu chỉ sử dụng Accuracy làm tiêu chí lựa chọn, chúng ta có thể đánh giá quá cao hiệu quả thực tế của mô hình trong bối cảnh dữ liệu mất cân bằng.
+Khi không dùng trọng số lớp, LR nhận diện đúng 7 trong 73 câu Neutral và gán nhầm 1 câu thuộc lớp khác vào Neutral. Với trọng số cân bằng, hai con số này tăng lên 40 và 64. Với SMOTE, các con số tương ứng là 38 và 77. Nhóm tiếp tục khảo sát trọng số lớp vì cách này tìm đúng nhiều hơn và gán nhầm ít hơn SMOTE.
 
-Đối với Multinomial Naive Bayes, cấu hình TF-IDF với $\alpha=0.01$ và \code{fit\_prior=False} đạt kết quả Validation tốt nhất, với Macro-F1 bằng 0.7526. Đây là điểm cần phân biệt với kết quả Cross-validation: cấu hình BoW đạt Macro-F1 Cross-validation cao nhất, nhưng TF-IDF lại cho kết quả tốt hơn trên Validation. Hai kết quả phản ánh hai giai đoạn đánh giá khác nhau, do đó không nên đồng nhất cấu hình tốt nhất trên Cross-validation với cấu hình được lựa chọn cuối cùng.
+Gọi $t$ là số câu Neutral tìm đúng và $f$ là số câu bị gán nhầm vào Neutral. Nhóm suy ra các số đếm trên từ $R=t/73$ và $F_1=2t/(73+t+f)$. Mỗi cặp Recall và F1 ở ba dòng cuối chỉ khớp với một cặp số nguyên $(t,f)$ khi làm tròn đến bốn chữ số thập phân.
 
-Dựa trên Macro-F1 và khả năng nhận diện lớp Neutral, Logistic Regression được lựa chọn là mô hình đại diện tốt nhất trong nhóm thực nghiệm TV4.
+\subsubsection{Ánh xạ đặc trưng và lựa chọn tham số}
+Tham số $C$ càng lớn thì mức phạt đối với hệ số hồi quy càng nhỏ. Với TF-IDF unigram và bigram, tăng $C$ từ 1 lên 2 trong khi giữ trọng số cân bằng đưa Macro-F1 từ 0.7628 lên 0.7675. Để khảo sát ánh xạ nhân $\chi^2$ ở Mục~\ref{sec:chi_map}, nhóm đặt $C=1$ và trọng số Neutral bằng 4.5. Khi tăng số bước ánh xạ từ một lên hai, Macro-F1 tăng từ 0.7754 lên 0.7829 và F1 Neutral tăng từ 0.4714 lên 0.4895.
 
-\subsection{Đánh giá cuối cùng trên tập Test}
-
-Sau khi lựa chọn cấu hình dựa trên tập Validation, chúng tôi tiến hành đánh giá các mô hình trên tập Test. Đây là bước đánh giá cuối cùng nhằm kiểm tra khả năng tổng quát hóa của các mô hình trên dữ liệu chưa được sử dụng trong quá trình huấn luyện và lựa chọn siêu tham số.
+Nhóm giữ hai bước ánh xạ và thử 25 tổ hợp (Bảng~\ref{tab:lr_grid}). Ở bốn hàng đầu, hai lớp còn lại có trọng số 1. Hàng cuối dùng trọng số cân bằng cho cả ba lớp.
 
 \begin{table}[H]
-    \centering
-    \caption{Kết quả đánh giá cuối cùng trên tập Test}
-    \label{tab:tv4-test-results}
-    \small
-    \begin{tabularx}{\textwidth}{lrrrrr}
-        \toprule
-        \textbf{Mô hình} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} & \textbf{Neutral F1} & \textbf{Neutral Recall} \\
-        \midrule
-        Multinomial NB & 0.8547 & 0.6962 & 0.8569 & 0.3155 & 0.3353 \\
-        Logistic Regression & 0.8898 & \textbf{0.7432} & \textbf{0.8879} & \textbf{0.4000} & \textbf{0.3713} \\
-        Linear SVM & \textbf{0.8967} & 0.6994 & 0.8835 & 0.2621 & 0.1617 \\
-        \bottomrule
-    \end{tabularx}
+  \centering
+  \caption{Macro-F1 trên Validation theo $C$ và trọng số Neutral của hồi quy logistic.}
+  \label{tab:lr_grid}
+  \small
+  \begin{tabularx}{\textwidth}{Y R{1.5cm} R{1.5cm} R{1.6cm} R{1.5cm} R{1.5cm}}
+    \toprule
+    \textbf{Trọng số lớp Neutral ($w_{\text{Neu}}$)} & \textbf{$C=0.2$} & \textbf{$C=0.5$} & \textbf{$C=1.0$} & \textbf{$C=2.0$} & \textbf{$C=5.0$} \\
+    \midrule
+    $2.5$ & 0.7382 & 0.7428 & 0.7682 & 0.7819 & 0.7804 \\
+    $3.5$ & 0.7614 & 0.7771 & \textbf{0.7956} & 0.7902 & 0.7722 \\
+    $4.5$ & 0.7695 & 0.7747 & 0.7829 & 0.7833 & 0.7768 \\
+    $6.0$ & 0.7715 & 0.7817 & 0.7792 & 0.7853 & 0.7772 \\
+    Cân bằng theo tần suất & 0.7577 & 0.7770 & 0.7808 & 0.7840 & 0.7837 \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-Kết quả trên tập Test tiếp tục cho thấy Logistic Regression có Macro-F1 cao nhất, đạt 0.7432. Mô hình cũng đạt Neutral F1 bằng 0.4000 và Neutral Recall bằng 0.3713, cao hơn hai mô hình còn lại.
+Điểm cao nhất trong lưới là 0.7956 tại $C=1$ và $w_{\mathrm{Neu}}=3.5$. Ở cùng $C$, tăng trọng số lên 4.5 lại làm giảm Macro-F1. Nhóm giữ cặp tham số cho điểm cao nhất.
 
-Linear SVM tiếp tục đạt Accuracy cao nhất, bằng 0.8967, nhưng Neutral Recall chỉ đạt 0.1617. Điều này cho thấy mô hình có xu hướng phân loại tốt các lớp chiếm đa số nhưng gặp khó khăn khi nhận diện lớp Neutral.
+\subsection{Random Forest}
+\label{sec:rf}
+Khi chuyển từ cây quyết định có độ sâu tối đa 5 sang cây không giới hạn độ sâu, Macro-F1 trên Train tăng từ 0.4237 lên 0.9980, còn trên Validation chỉ tăng từ 0.4271 lên 0.6989. Khoảng cách giữa hai tập lớn dần khi cây sâu hơn (Hình~\ref{fig:dt_overfit}). Nhóm tiếp tục khảo sát mô hình kết hợp nhiều cây.
 
-Multinomial Naive Bayes đạt Accuracy 0.8547 và Macro-F1 0.6962. So với hai mô hình còn lại, mô hình có kết quả thấp hơn trên tập Test, đặc biệt là khả năng nhận diện lớp Neutral.
-
-Hình \ref{fig:tv4-model-comparison} thể hiện sự so sánh Macro-F1 giữa Validation và Test của ba mô hình.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{ml_linear_comparison.png}
-    \caption{So sánh Macro-F1 trên tập Validation và Test của ba mô hình}
-    \label{fig:tv4-model-comparison}
-\end{figure}
-
-Có thể nhận thấy Macro-F1 trên tập Test của cả ba mô hình đều thấp hơn so với tập Validation. Đối với Logistic Regression, Macro-F1 giảm từ 0.7870 xuống 0.7432, tương ứng chênh lệch khoảng 0.0438. Đây là dấu hiệu cho thấy hiệu quả trên dữ liệu chưa quan sát thấp hơn so với Validation, tuy nhiên chỉ dựa trên chênh lệch này chưa đủ cơ sở để kết luận mô hình bị overfitting.
-
-Điểm đáng chú ý là thứ tự các mô hình theo Macro-F1 được duy trì giữa hai tập Validation và Test: Logistic Regression đứng đầu, tiếp theo là Linear SVM và Multinomial Naive Bayes. Điều này củng cố nhận định rằng Logistic Regression là lựa chọn phù hợp nhất trong ba mô hình thuộc thực nghiệm TV4.
-
-\subsubsection{Phân tích ma trận nhầm lẫn}
-
-Để đánh giá chi tiết hơn khả năng phân loại của từng mô hình, chúng tôi sử dụng ma trận nhầm lẫn trên tập Test. Các ma trận này thể hiện số lượng mẫu được dự đoán đúng và số lượng mẫu bị nhầm lẫn giữa ba lớp Negative, Neutral và Positive.
+Nhóm huấn luyện ba rừng, mỗi rừng gồm 150 cây, dùng cùng trọng số lớp cân bằng nhưng khác cách biểu diễn (Hình~\ref{fig:ens_feat}). TF-IDF thưa với tối đa 20.000 đặc trưng đạt Macro-F1 bằng 0.7472 trên Validation, cao hơn Word2Vec trung bình 100 chiều (0.6831) và LSA 150 chiều (0.6726). Vì vậy, nhóm giữ TF-IDF cho thí nghiệm tiếp theo.
 
 \begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.47\textwidth}
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{cm_test_multinomialnb.png}
-        \caption{Multinomial Naive Bayes}
-        \label{fig:tv4-cm-nb}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{cm_test_logisticregression.png}
-        \caption{Logistic Regression}
-        \label{fig:tv4-cm-lr}
-    \end{subfigure}
-    
-    \vspace{0.5em}
-    
-    \begin{subfigure}[b]{0.65\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{cm_test_linearsvm.png}
-        \caption{Linear SVM}
-        \label{fig:tv4-cm-svm}
-    \end{subfigure}
-    \caption{Ma trận nhầm lẫn của ba mô hình trên tập Test}
-    \label{fig:tv4-confusion-matrices}
+    \includegraphics[width=\textwidth]{ml_ensemble_dt_overfit.png}
+    \caption{Macro-F1 theo độ sâu của cây đơn.}
+    \label{fig:dt_overfit}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.50\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{ml_ensemble_features.png}
+    \caption{Các cách biểu diễn với RF 150 cây.}
+    \label{fig:ens_feat}
+  \end{subfigure}
+  \caption{Ảnh hưởng của độ sâu cây và cách biểu diễn văn bản.}
 \end{figure}
 
-Đối với Multinomial Naive Bayes, mô hình nhận diện tương đối tốt hai lớp Negative và Positive nhưng gặp khó khăn với lớp Neutral. Điều này thể hiện qua Neutral Recall chỉ đạt 0.3353. Một phần mẫu Neutral bị phân loại nhầm sang hai lớp cảm xúc còn lại.
+Khi tăng số cây lên 250 và yêu cầu ít nhất hai mẫu ở mỗi lá, nhóm dùng dòng đầu của Bảng~\ref{tab:rf_ablation} làm mốc so sánh mới.
 
-Logistic Regression cho kết quả cân bằng hơn. Mô hình có khả năng nhận diện lớp Neutral tốt hơn hai mô hình còn lại, với Neutral Recall đạt 0.3713. Mặc dù kết quả vẫn chưa cao, đây là mô hình có sự cân bằng tốt nhất giữa ba lớp theo Macro-F1 trên tập Test.
+\begin{table}[H]
+  \centering
+  \caption{Random Forest và đối chứng Extra Trees trên Validation.}
+  \label{tab:rf_ablation}
+  \small
+  \begin{tabularx}{\textwidth}{Y R{2.1cm} R{1.8cm} R{1.9cm}}
+    \toprule
+    \textbf{Cấu hình} & \textbf{Macro-F1} & \textbf{Accuracy} & \textbf{F1 Neutral} \\
+    \midrule
+    1. RF, 20.000 đặc trưng, Gini, trọng số cân bằng & 0.7143 & 0.8484 & 0.3750 \\
+    2. RF, 20.000 đặc trưng, entropy, trọng số cân bằng & 0.7308 & 0.8566 & 0.4147 \\
+    3. RF, 3.000 đặc trưng, entropy, $w_{\mathrm{Neu}}=3.5$ & \textbf{0.7669} & \textbf{0.8970} & \textbf{0.4658} \\
+    4. Extra Trees, 3.000 đặc trưng, $w_{\mathrm{Neu}}=3.5$ & 0.7262 & 0.8964 & 0.3495 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-Linear SVM có khả năng phân loại tốt hai lớp chiếm đa số, nhưng gặp khó khăn đáng kể với lớp Neutral. Neutral Recall chỉ đạt 0.1617, thấp hơn đáng kể so với Multinomial Naive Bayes và Logistic Regression. Kết quả này giải thích vì sao Linear SVM có Accuracy cao nhất nhưng Macro-F1 lại thấp hơn Logistic Regression.
+Đổi tiêu chí chia nút từ Gini sang entropy làm Macro-F1 tăng từ 0.7143 lên 0.7308. Cấu hình thứ ba đạt 0.7669 khi chọn 3.000 đặc trưng bằng $\chi^2$, xét 5\% số đặc trưng tại mỗi nút và đặt trọng số Neutral bằng 3.5. Nhóm chọn cấu hình này dựa trên hiệu quả kết hợp của ba thay đổi.
 
-Nhìn chung, ma trận nhầm lẫn cho thấy lớp Neutral là nguồn sai số quan trọng của cả ba mô hình. Đây cũng là nguyên nhân chính khiến Macro-F1 thấp hơn đáng kể so với Weighted-F1 và Accuracy trong một số trường hợp.
+\subsection{XGBoost}
+\label{sec:xgb}
+Với XGBoost~\cite{xgboost}, nhóm dùng TF-IDF unigram và bigram với tối đa 20.000 đặc trưng. Theo công thức~\eqref{eq:dampened}, 458 câu Neutral trong 11.426 câu Train cho trọng số Neutral xấp xỉ 8.32 khi $\alpha=1$ và 2.88 khi $\alpha=1/2$. Nhóm so sánh hai cách đặt trọng số ở độ sâu 4 và 6, giữ cố định 250 vòng boosting, tốc độ học 0.12 và tỷ lệ lấy mẫu cột 0.5.
 
-\subsection{Thảo luận và hạn chế}
+\begin{table}[H]
+  \centering
+  \caption{XGBoost trên Validation. Bốn dòng đầu thay đổi trọng số và độ sâu.}
+  \label{tab:xgb_tuning}
+  \small
+  \begin{tabularx}{\textwidth}{Y C{1.6cm} R{2.0cm} R{1.7cm} R{1.8cm}}
+    \toprule
+    \textbf{Trọng số và cách phát triển cây} & \textbf{Độ sâu} & \textbf{Macro-F1} & \textbf{Accuracy} & \textbf{F1 Neutral} \\
+    \midrule
+    1. Trọng số cân bằng & 4 & 0.7319 & 0.8604 & 0.3923 \\
+    2. Trọng số cân bằng & 6 & 0.7521 & 0.8781 & 0.4317 \\
+    3. Căn bậc hai của trọng số & 4 & 0.7755 & 0.9002 & 0.4815 \\
+    4. Căn bậc hai của trọng số & 6 & 0.7849 & 0.9078 & 0.4968 \\
+    \textbf{5. Trọng số căn bậc hai và \code{lossguide}} & \textbf{6} & \textbf{0.7960} & \textbf{0.9128} & \textbf{0.5223} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-\subsubsection{So sánh tổng thể}
+Ở cả hai độ sâu, lấy căn bậc hai của trọng số cân bằng đều cải thiện Macro-F1 (Bảng~\ref{tab:xgb_tuning}). Với độ sâu 6, mức tăng là 0.0328. Nhóm giữ cách đặt trọng số này và độ sâu 6 cho cấu hình thứ năm.
 
-Từ các kết quả thực nghiệm, có thể rút ra một số nhận xét chính:
+Ở lần thử cuối, nhóm ưu tiên tách lá giúp giảm hàm mất mát nhiều nhất (\code{lossguide}), giới hạn 31 lá, đặt $\lambda=2$ và \code{min\_child\_weight=2}. Số vòng tăng lên 350, tốc độ học giảm còn 0.10 và tỷ lệ lấy mẫu cột giảm còn 0.4. Nhóm chọn cấu hình thứ năm vì Macro-F1 cao nhất. Mức tăng 0.0111 so với dòng 4 phản ánh tác động chung của những thay đổi trên.
 
-\begin{itemize}
-    \item \textbf{Logistic Regression:} Đạt Macro-F1 cao nhất trên cả Validation và Test. Mô hình cũng có khả năng nhận diện lớp Neutral tốt nhất trong ba mô hình được khảo sát. Đây là lựa chọn phù hợp nhất nếu mục tiêu là tối ưu hiệu quả phân loại đồng đều giữa các lớp cảm xúc.
-    
-    \item \textbf{Linear SVM:} Đạt Accuracy cao nhất trên cả Validation và Test, nhưng Neutral Recall thấp. Điều này cho thấy mô hình có hiệu quả tốt trên các lớp chiếm đa số nhưng chưa cân bằng được khả năng nhận diện lớp thiểu số.
-    
-    \item \textbf{Multinomial Naive Bayes:} Có thời gian huấn luyện tương đối thấp và kết quả Cross-validation ổn định. Tuy nhiên, Macro-F1 trên tập Test thấp hơn Logistic Regression, cho thấy giới hạn về khả năng mô hình hóa quan hệ phức tạp giữa các đặc trưng văn bản.
-\end{itemize}
+\subsection{Mạng nơ-ron truyền thẳng}
+\label{sec:mlp}
+Ba cấu hình đầu của MLP dùng TF-IDF với tối đa 20.000 đặc trưng, giảm xuống 300 chiều bằng SVD rồi đưa vào một tầng ẩn 128 nút. Các dòng 2 và 3 của Bảng~\ref{tab:mlp_ablation} tăng số mẫu Neutral bằng cách lấy mẫu lặp ngẫu nhiên (ROS). Hai cấu hình cuối chọn 3.000 trong tối đa 25.000 đặc trưng bằng $\chi^2$, áp dụng ánh xạ nhân cộng tính và dùng 64 nút ẩn. Trọng số của mỗi mẫu là căn bậc hai của trọng số cân bằng.
 
-\subsubsection{Ảnh hưởng của mất cân bằng dữ liệu}
+\begin{table}[H]
+  \centering
+  \caption{Các cấu hình MLP trên Validation. Hệ số phạt $L_2$ được ký hiệu là $a$.}
+  \label{tab:mlp_ablation}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lYrrrr@{}}
+    \toprule
+    & Cấu hình & Macro-F1 & Accuracy & F1 Neutral & Giây \\
+    \midrule
+    1 & SVD, chuẩn hóa từng cột, $a=0.01$ & 0.6838 & 0.8926 & 0.2245 & 5.30 \\
+    2 & Như dòng 1, thêm ROS $2.5\times$ & 0.7405 & 0.8958 & 0.3902 & 13.17 \\
+    3 & SVD, chuẩn $L_2$ từng câu, ROS $3.5\times$, $a=0.05$ & 0.7803 & 0.9078 & 0.4921 & 25.93 \\
+    4 & Ánh xạ một bước, $a=0.3$ & 0.7702 & 0.9040 & 0.4615 & 11.15 \\
+    5 & Ánh xạ hai bước, $a=0.5$ & \textbf{0.7808} & 0.9033 & 0.4937 & 28.10 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-Lớp Neutral chỉ chiếm khoảng 4\% số mẫu trong tập Train, thấp hơn đáng kể so với hai lớp Negative và Positive. Sự mất cân bằng này khiến các mô hình có xu hướng ưu tiên dự đoán hai lớp chiếm đa số để tối ưu Accuracy.
+Chỉ riêng việc tăng số mẫu Neutral lên 2.5 lần ở dòng 2 đã đưa F1 của lớp này từ 0.2245 lên 0.3902. Nhóm chọn cấu hình 5 theo Macro-F1, dù mức chênh so với cấu hình 3 chỉ là 0.0005. Cấu hình 3 có Accuracy cao hơn và huấn luyện nhanh hơn. Chênh lệch nhỏ này chưa đủ để khẳng định một cách biểu diễn luôn tốt hơn cách còn lại.
 
-Việc điều chỉnh trọng số lớp giúp cải thiện khả năng nhận diện lớp Neutral trong một số cấu hình. Tuy nhiên, kết quả trên tập Test cho thấy vấn đề này vẫn chưa được giải quyết triệt để. Ngay cả mô hình tốt nhất là Logistic Regression cũng chỉ đạt Neutral Recall bằng 0.3713.
+\subsection{So sánh bốn mô hình sau khi chọn cấu hình}
+\label{sec:comparison}
+Bảng~\ref{tab:leaderboard} tổng hợp kết quả theo quy trình ở Mục~\ref{sec:protocol}. Cột CV ghi trung bình và độ lệch chuẩn qua năm lượt trên Train.
 
-Do đó, các nghiên cứu tiếp theo có thể xem xét bổ sung dữ liệu cho lớp Neutral, thử nghiệm các phương pháp xử lý mất cân bằng phù hợp hơn hoặc khai thác thêm đặc trưng ngữ cảnh để phân biệt các câu mang sắc thái trung tính với những câu thể hiện cảm xúc rõ ràng.
+\begin{table}[H]
+  \centering
+  \caption{So sánh bốn mô hình. Thời gian tính cho một lần huấn luyện trên Train.}
+  \label{tab:leaderboard}
+  \small
+  \begin{tabularx}{\textwidth}{@{}Yrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Macro-F1} & Accuracy & Huấn luyện \\
+    \cmidrule(lr){2-4}
+    Mô hình & Validation & CV trên Train & Test & Test & (giây) \\
+    \midrule
+    LR & 0.7956 & $\mathbf{0.7543}\pm 0.0192$ & 0.7357 & \textbf{89.32\%} & \textbf{0.95} \\
+    RF & 0.7669 & $0.7349\pm 0.0223$ & 0.7320 & 87.24\% & 1.78 \\
+    XGBoost & \textbf{0.7960} & $0.7514\pm 0.0123$ & \textbf{0.7510} & 87.65\% & 30.57 \\
+    MLP & 0.7808 & $0.7369\pm 0.0138$ & 0.7353 & 88.44\% & 28.10 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-\subsubsection{Hạn chế của thực nghiệm}
+XGBoost và LR chỉ chênh nhau 0.0004 Macro-F1 trên Validation. LR dẫn đầu khi đánh giá chéo, còn XGBoost dẫn đầu trên Test. RF có Macro-F1 thấp nhất trên Test nhưng F1 Neutral lại đứng thứ hai, trên cả MLP và LR (Bảng~\ref{tab:neutral_test}).
 
-Mặc dù đạt được những kết quả nhất định, thực nghiệm TV4 vẫn tồn tại một số hạn chế:
+\begin{table}[H]
+  \centering
+  \caption{Nhận diện 167 câu Neutral trên Test. Cột gán nhầm đếm câu Negative hoặc Positive được dự đoán là Neutral.}
+  \label{tab:neutral_test}
+  \small
+  \begin{tabularx}{\textwidth}{@{}Yrrrrrr@{}}
+    \toprule
+    Mô hình & Đúng & Gán nhầm & Bỏ sót & Precision & Recall & F1 \\
+    \midrule
+    LR & 52 & 60 & 115 & \textbf{0.4643} & 0.3114 & 0.3728 \\
+    RF & 62 & 78 & 105 & 0.4429 & 0.3713 & 0.4039 \\
+    XGBoost & 80 & 109 & 87 & 0.4233 & \textbf{0.4790} & \textbf{0.4494} \\
+    MLP & 63 & 100 & 104 & 0.3865 & 0.3772 & 0.3818 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-\begin{itemize}
-    \item Số lượng mẫu thuộc lớp Neutral còn hạn chế, làm giảm khả năng học được đặc trưng đại diện cho lớp này.
-    
-    \item Không gian tìm kiếm siêu tham số được giới hạn ở một số giá trị cụ thể, do đó chưa đảm bảo tìm được cấu hình tối ưu toàn cục.
-    
-    \item Các mô hình tuyến tính chủ yếu khai thác đặc trưng từ và n-gram, chưa mô hình hóa đầy đủ ngữ cảnh và quan hệ ngữ nghĩa phức tạp trong câu tiếng Việt.
-    
-    \item Kết quả trên Validation và Test có sự chênh lệch, cho thấy hiệu quả của mô hình có thể thay đổi khi áp dụng trên dữ liệu chưa quan sát.
-\end{itemize}
+So với LR, XGBoost bỏ sót ít hơn 28 câu Neutral nhưng gán nhầm thêm 49 câu vào lớp này. XGBoost còn nhầm trực tiếp giữa Positive và Negative ở 195 câu, so với 163 câu của LR. Tính chung, LR dự đoán đúng nhiều hơn 53 câu nên có Accuracy cao hơn. Khi tính Macro-F1, lợi thế của XGBoost ở Neutral đủ bù cho mức giảm ở hai lớp còn lại.
 
-\subsection{Kết luận}
+\textbf{Đối chứng bổ sung.} Notebook 05 còn lấy trung bình có trọng số các xác suất dự đoán của LR (0.40), XGBoost (0.35) và MLP (0.25). SoftVote-3 đạt Macro-F1 bằng 0.7901 trên Validation và 0.7472 trên Test, với Accuracy trên Test là 89.04\%. Đây là phép kết hợp đầu ra của ba mô hình đã huấn luyện, không được đóng gói thành một lựa chọn riêng trên ứng dụng.
 
-Thực nghiệm TV4 đã triển khai và so sánh ba mô hình Multinomial Naive Bayes, Logistic Regression và Linear SVM trên bộ dữ liệu UIT-VSFC. Các mô hình được đánh giá theo quy trình thống nhất, sử dụng Cross-validation để tìm kiếm cấu hình, Validation để lựa chọn mô hình và Test để đánh giá cuối cùng.
+\subsection{Phân tích lỗi và giải thích dự đoán của XGBoost}
+\label{sec:errors}
+Trong 391 lỗi của XGBoost, 196 lỗi liên quan đến Neutral (50.13\%). Hình~\ref{fig:cm_xgb} cho thấy trong 87 câu Neutral bị bỏ sót, 44 câu bị xếp vào Negative và 43 câu vào Positive. Hai hướng nhầm gần như ngang nhau.
 
-Kết quả cho thấy Logistic Regression là mô hình có hiệu quả tổng thể tốt nhất trong nhóm thực nghiệm, đạt Macro-F1 bằng 0.7870 trên Validation và 0.7432 trên Test. Mô hình cũng thể hiện khả năng nhận diện lớp Neutral tốt hơn hai mô hình còn lại. Trong khi đó, Linear SVM đạt Accuracy cao nhất nhưng có hạn chế rõ rệt trong việc phân loại lớp Neutral.
+Xét theo độ dài, nhóm 1--5 đơn vị có tỷ lệ lỗi cao nhất (64/310, tương ứng 20.65\%). Nhóm 6--12 đơn vị có tỷ lệ lỗi thấp hơn (11.39\%) nhưng lại chiếm nhiều lỗi nhất với 169 câu (Hình~\ref{fig:error_analysis}).
 
-Từ kết quả này, Logistic Regression được đề xuất làm mô hình đại diện cho nhóm phương pháp học máy tuyến tính và xác suất trong thực nghiệm TV4. Tuy nhiên, khả năng nhận diện lớp Neutral vẫn là vấn đề cần tiếp tục cải thiện trong các hướng nghiên cứu tiếp theo.
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.42\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{cm_test_xgboost.png}
+    \caption{Ma trận nhầm lẫn XGBoost (Test).}
+    \label{fig:cm_xgb}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.56\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{error_analysis.png}
+    \caption{Phân bố 391 lỗi theo cặp nhầm lẫn và độ dài câu.}
+    \label{fig:error_analysis}
+  \end{subfigure}
+  \caption{Phân bố lỗi của XGBoost trên Test.}
+\end{figure}
+
+Hai câu 12 và 31 trong Bảng~\ref{tab:sample_errors} cùng là lời khen bị xếp vào Negative. Câu 12 đòi hỏi hiểu phép so sánh, còn câu 31 khen cơ sở vật chất, trái với xu hướng của chủ đề này trên Train (Hình~\ref{fig:eda_heatmap}). Đây là những giả thuyết cần kiểm tra thêm khi phân tích lỗi.
+
+\begin{table}[H]
+  \centering
+  \caption{Một số phản hồi bị XGBoost phân loại sai trên Test.}
+  \label{tab:sample_errors}
+  \small
+  \begin{tabularx}{\textwidth}{C{1.0cm} Y C{1.8cm} C{1.8cm} L{4.2cm}}
+    \toprule
+    \textbf{ID} & \textbf{Câu gốc trên tập Test} & \textbf{Nhãn thật} & \textbf{Dự đoán} & \textbf{Nhận xét} \\
+    \midrule
+    0  & \textit{``nói tiếng anh lưu loát .''} & Positive & Neutral & Lời khen ngắn, không nêu rõ đối tượng. \\[3pt]
+    12 & \textit{``trong trường macbook thầy số hai thì không có máy nào số một .''} & Positive & Negative & Lời khen được diễn đạt qua so sánh và phủ định. \\[3pt]
+    27 & \textit{``cách mà cô tiếp cận với sinh viên .''} & Neutral & Positive & Câu chỉ nêu đối tượng, chưa đưa ra đánh giá. \\[3pt]
+    31 & \textit{``phòng học thoáng mát , trang thiết bị đầy đủ .''} & Positive & Negative & Các cụm “thoáng mát” và “đầy đủ” thể hiện lời khen. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Để khảo sát vai trò của từ phủ định trong một ngữ cảnh khác, nhóm dùng LIME với 400 mẫu biến đổi cho mỗi câu, giữ nguyên các từ ghép đã tách (Hình~\ref{fig:lime}). Trong câu \textit{“thầy hướng dẫn thực hành rất không tốt”}, từ \code{không} có hệ số 0.6145 theo hướng Negative. Theo công thức~\eqref{eq:lime}, hệ số này thuộc mô hình xấp xỉ quanh câu đang xét. Từ đó chưa thể kết luận chính từ \code{không} gây ra lỗi ở câu 12.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{lime_explanations.png}
+  \caption{Giải thích cục bộ bằng LIME cho bốn câu mẫu.}
+  \label{fig:lime}
+\end{figure}

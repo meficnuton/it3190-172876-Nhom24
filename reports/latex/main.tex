@@ -1,18 +1,26 @@
-% !TEX program = pdflatex
+% !TEX program = xelatex
 % ==============================================================================
 % BÁO CÁO ĐỒ ÁN MÔN HỌC IT3190 — NHẬP MÔN HỌC MÁY VÀ KHAI PHÁ DỮ LIỆU
 % Đề tài: Phân tích Cảm xúc Phản hồi Sinh viên Tiếng Việt (UIT-VSFC)
-% Trình biên dịch: pdfLaTeX (tương thích hoàn toàn với Overleaf mặc định)
+% Trình biên dịch: XeLaTeX hoặc pdfLaTeX với gói vietnam
 % ==============================================================================
 \documentclass[11pt,a4paper]{article}
 
 % --- Mã hóa tiếng Việt chuẩn pdfLaTeX (tương thích MiKTeX & Overleaf) ---
+\usepackage{iftex}
+\ifPDFTeX
 \usepackage[utf8]{inputenc}
 \usepackage[utf8]{vietnam}
 \usepackage{tgpagella}
 \usepackage[scale=0.90]{tgheros}
 \usepackage[scale=0.86]{tgcursor}
-\usepackage[protrusion=false,expansion=true]{microtype}
+\else
+\usepackage{fontspec}
+\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{TeX Gyre Heros}{\setsansfont{TeX Gyre Heros}}{\setsansfont{Liberation Sans}}
+\IfFontExistsTF{Liberation Mono}{\setmonofont[Scale=0.87]{Liberation Mono}}{\setmonofont[Scale=0.87]{TeX Gyre Cursor}}
+\fi
+\usepackage[protrusion=false,expansion=false]{microtype}
 
 % --- Bố cục trang học thuật gọn gàng (bỏ header, chỉ giữ footer số trang) ---
 \usepackage[a4paper, left=2.7cm, right=2.4cm, top=2.4cm, bottom=2.5cm]{geometry}
@@ -22,6 +30,10 @@
 \setlength{\parskip}{0.25em}
 \setlength{\emergencystretch}{2em}
 \setcounter{tocdepth}{2}
+\hyphenpenalty=10000
+\exhyphenpenalty=1000
+\widowpenalty=9000
+\clubpenalty=9000
 
 % Chỉ giữ số trang căn giữa ở chân trang, bỏ hoàn toàn header
 \pagestyle{plain}
@@ -44,12 +56,10 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
-\usepackage{multirow}
+
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{titlesec}
-\usepackage{tcolorbox}
-\tcbuselibrary{breakable}
 \usepackage{listings}
 \usepackage[plainpages=false,pdfpagelabels]{hyperref}
 
@@ -57,8 +67,6 @@
 \definecolor{ink}{HTML}{18181B}
 \definecolor{accent}{HTML}{9E1B32}
 \definecolor{muted}{HTML}{52525B}
-\definecolor{tint}{HTML}{F7F7F8}
-\definecolor{rulegray}{HTML}{D4D4D8}
 
 \color{ink}
 
@@ -75,17 +83,17 @@
 \titleformat{\section}
   {\fontsize{14}{18}\selectfont\bfseries\color{ink}}
   {\textcolor{accent}{\thesection}}{0.75em}{}
-\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{7pt plus 2pt}
+\titlespacing{\section}{0pt}{18pt plus 4pt minus 2pt}{7pt plus 2pt}
 
 \titleformat{\subsection}
   {\fontsize{11.5}{15}\selectfont\bfseries\color{ink}}
   {\textcolor{muted}{\thesubsection}}{0.65em}{}
-\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 2pt}{4pt plus 1pt}
+\titlespacing{\subsection}{0pt}{12pt plus 3pt minus 2pt}{4pt plus 1pt}
 
 \titleformat{\subsubsection}
   {\normalsize\bfseries\itshape\color{ink}}
   {\thesubsubsection}{0.55em}{}
-\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt minus 1pt}{2.5pt}
+\titlespacing{\subsubsection}{0pt}{8pt plus 2pt minus 1pt}{2.5pt}
 
 % --- Chú thích Hình / Bảng chuẩn học thuật ---
 \captionsetup{
@@ -101,41 +109,30 @@
 \setlist[itemize]{leftmargin=1.5em, itemsep=2.5pt, topsep=4pt, parsep=0pt}
 \setlist[enumerate]{leftmargin=1.7em, itemsep=2.5pt, topsep=4pt, parsep=0pt}
 
-% --- Khối ghi chú học thuật tối giản (chỉ vạch nhấn bên trái, không khung hộp sặc sỡ) ---
-\newtcolorbox{keynote}[1]{
-  breakable,
-  colback=tint,
-  colframe=accent,
-  boxrule=0pt,
-  leftrule=2pt,
-  arc=0pt,
-  outer arc=0pt,
-  left=10pt, right=10pt, top=7pt, bottom=7pt,
-  before skip=9pt, after skip=9pt,
-  before upper={\noindent\textbf{\textcolor{accent}{#1}}\par\vspace{3pt}\small\setlength{\parindent}{0pt}}
-}
+% Ghi chú không khung, cho phép ngắt trang.
+\newenvironment{keynote}[1]{%
+  \par\addvspace{9pt}%
+  \noindent\textbf{#1}\par\nobreak
+  \small\setlength{\parindent}{0pt}\ignorespaces
+}{\par\addvspace{9pt}}
 
 % --- Khối mã nguồn / lệnh dòng lệnh tối giản ---
 \lstset{
   basicstyle=\ttfamily\footnotesize\color{ink},
-  backgroundcolor=\color{tint},
-  frame=leftline,
-  framerule=1.5pt,
-  rulecolor=\color{rulegray},
+  frame=none,
   breaklines=true,
   columns=fixed,
   keepspaces=true,
   showstringspaces=false,
   xleftmargin=8pt,
   xrightmargin=4pt,
-  framexleftmargin=6pt,
   aboveskip=8pt,
   belowskip=8pt
 }
 
 % --- Lệnh tiện ích bảng, ảnh và mã nguồn nội tuyến ---
 \newcommand{\code}[1]{\texttt{\small #1}}
-\newcommand{\framedfig}[2]{\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.4pt}\fcolorbox{rulegray}{white}{\includegraphics[width=#1]{#2}}}
+
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
@@ -146,56 +143,63 @@
 \begin{document}
 
 % ------------------------------------------------------------------------------
-% TRANG BÌA (TỐI GIẢN, CHUẨN HỌC THUẬT ĐHBK HÀ NỘI — SOICT)
+% TRANG BÌA — TeX Gyre Termes (T5), chỉ áp dụng cho trang này.
 % ------------------------------------------------------------------------------
 \begin{titlepage}
+  \newgeometry{left=2.5cm,right=2.5cm,top=2.4cm,bottom=2.4cm}
   \pagenumbering{Alph}
   \thispagestyle{empty}
+  \singlespacing
+  \setlength{\parskip}{0pt}
   \centering
-  \vspace*{0.2cm}
+  \color{black}
+  \hypersetup{hidelinks}
+  \ifPDFTeX\fontfamily{qtm}\fi\fontsize{12}{16}\selectfont
 
-  {\sffamily\fontsize{12.5}{16}\selectfont\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI\par}
-  \vspace{0.12cm}
-  {\sffamily\fontsize{11}{14}\selectfont\color{muted} TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
+  {\fontsize{15}{19}\selectfont\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI\par}
+  \vspace{4pt}
+  {\fontsize{13}{17}\selectfont\bfseries
+    TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
 
-  \vspace{1.15cm}
-  \includegraphics[width=0.52\textwidth]{cover_logo_hust_soict.png}
+  \vspace{1.3cm}
+  \includegraphics[width=6.4cm]{cover_logo_hust_soict.png}\par
+  \vspace{1.5cm}
 
-  \vspace{1.35cm}
-  {\sffamily\fontsize{11}{14}\selectfont\bfseries\color{accent} BÁO CÁO ĐỒ ÁN MÔN HỌC\par}
-  \vspace{0.25cm}
-  {\fontsize{11.5}{15}\selectfont Học phần: Nhập môn Học máy và Khai phá Dữ liệu (IT3190)\par}
+  {\fontsize{16}{21}\selectfont\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC\par}
+  \vspace{6pt}
+  {\fontsize{13}{17}\selectfont
+    Học phần: Nhập môn Học máy và Khai phá Dữ liệu (IT3190)\par}
 
-  \vspace{0.9cm}
-  \noindent\textcolor{accent}{\rule{0.88\textwidth}{1.2pt}}
-  \vspace{0.6cm}
-
-  {\fontsize{16.5}{22.5}\selectfont\bfseries
-    Xây dựng Hệ thống Phân tích Cảm xúc Phản hồi Sinh viên Tiếng Việt (UIT-VSFC) theo Quy trình Thử--Sai Thực nghiệm\par}
-
-  \vspace{0.6cm}
-  \noindent\textcolor{rulegray}{\rule{0.88\textwidth}{0.6pt}}
-
-  \vspace{1.35cm}
-  \begin{tabular}{@{}L{4.2cm}L{9.4cm}@{}}
-    \textbf{Giảng viên hướng dẫn:} & Nguyễn Thị Kim Anh \\[5pt]
-    \textbf{Mã lớp / Nhóm:}        & IT3190 -- 172876 -- Nhóm 24 \\[5pt]
-    \textbf{Bộ dữ liệu:}           & UIT-VSFC (16.175 câu phản hồi tiếng Việt) \\[5pt]
-    \textbf{Kho mã nguồn:}         & {\footnotesize\url{https://github.com/meficnuton/it3190-172876-Nhom24}} \\[5pt]
-    \textbf{Công cụ chính:}        & \code{scikit-learn}, \code{xgboost}, \code{mlxtend}, \code{pyvi}, \code{lime}, \code{streamlit} \\
-  \end{tabular}
+  \vspace{1.4cm}
+  {\fontsize{20}{27}\selectfont\bfseries
+    Xây dựng hệ thống phân tích cảm xúc\\
+    phản hồi sinh viên tiếng Việt (UIT-VSFC)\\
+    theo quy trình thử--sai thực nghiệm\par}
 
   \vfill
-  {\color{muted}\fontsize{11}{14}\selectfont Hà Nội, năm 2026\par}
-  \vspace*{0.3cm}
+  \begingroup
+    \renewcommand{\arraystretch}{1.32}
+    \begin{tabular}{@{}>{\bfseries}l@{\hspace{0.75cm}}l@{}}
+      Giảng viên hướng dẫn & Nguyễn Thị Kim Anh \\
+      Mã lớp / Nhóm        & IT3190 -- 172876 -- Nhóm 24 \\
+      Sinh viên thực hiện  & Lê Anh Quân, Nguyễn Văn Sơn, Hoàng Nhân Phúc, \\
+                           & Phạm Ngọc Thành, Lê Viết Khang \\
+      Bộ dữ liệu           & UIT-VSFC (16.175 câu phản hồi tiếng Việt) \\
+      Công cụ chính        & scikit-learn, xgboost, mlxtend, pyvi, lime, streamlit \\
+      Kho mã nguồn         & \href{https://github.com/meficnuton/it3190-172876-Nhom24}{github.com/meficnuton/it3190-172876-Nhom24}
+    \end{tabular}\par
+  \endgroup
+  \vfill
+  {\fontsize{13}{17}\selectfont Hà Nội, năm 2026\par}
 \end{titlepage}
+\restoregeometry
 
 % ------------------------------------------------------------------------------
 % TRANG THÀNH VIÊN VÀ TÓM TẮT KẾT QUẢ
 % ------------------------------------------------------------------------------
 \pagenumbering{roman}
 
-\section*{Danh sách Thành viên và Phân công Công việc}
+\section*{Thành viên và phân công công việc}
 \vspace{0.2cm}
 
 \begin{table}[H]
@@ -206,31 +210,32 @@
     \toprule
     \textbf{Thành viên} & \textbf{MSSV} & \textbf{Nhiệm vụ chính trong đồ án} & \textbf{Đóng góp} \\
     \midrule
-    Lê Anh Quân & 202416325 & Bài toán thực tế, khám phá dữ liệu (EDA), phát hiện dịch chuyển lớp Neutral và ngoại lai IQR, thiết kế tiền xử lý 2 nhánh và kiểm chứng Ablation 5 cấp độ. & 20\% \\[4pt]
-    Nguyễn Văn Sơn & 202416339 & Khai phá luật kết hợp FP-Growth (\code{mlxtend}), tối ưu khai phá lớp hiếm Neutral, phân cụm Spherical K-Means (LSA) và trực quan hóa t-SNE. & 20\% \\[4pt]
-    Hoàng Nhân Phúc & 202416315 & Biểu diễn đặc trưng (BoW vs TF-IDF), xử lý mất cân bằng lớp (SMOTE vs Class Weight), huấn luyện và tinh chỉnh MultinomialNB, LogisticRegression, LinearSVM + 5-Fold CV. & 20\% \\[4pt]
-    Phạm Ngọc Thành & 202416354 & Chẩn đoán Overfitting cây đơn, đối chiếu TF-IDF vs LSA/Word2Vec, tối ưu RandomForest, XGBoost, MLPClassifier và tổng hợp bảng xếp hạng 6 mô hình. & 20\% \\[4pt]
-    Lê Viết Khang & 202416235 & Giải thích dự đoán LIME (XAI), phân tích lỗi tập Test, xây dựng hệ thống Web Demo Streamlit, CLI và tổng hợp hoàn thiện báo cáo. & 20\% \\
+    Lê Anh Quân & 202416325 & Xác định bài toán, khảo sát phân bố nhãn và độ dài câu, xây dựng hai nhánh xử lý văn bản và so sánh năm phương án tiền xử lý. & 20\% \\[4pt]
+    Nguyễn Văn Sơn & 202416339 & Khai phá luật kết hợp bằng FP-Growth, tìm luật cho lớp Neutral, phân cụm trên biểu diễn LSA và trực quan hóa bằng t-SNE. & 20\% \\[4pt]
+    Hoàng Nhân Phúc & 202416315 & So sánh BoW và TF-IDF, khảo sát SMOTE và trọng số lớp, tinh chỉnh hồi quy logistic với ánh xạ nhân $\chi^2$ và đánh giá chéo. & 20\% \\[4pt]
+    Phạm Ngọc Thành & 202416354 & Khảo sát hiện tượng quá khớp của cây quyết định, so sánh các cách biểu diễn văn bản, tinh chỉnh và đánh giá chéo Random Forest và XGBoost. & 20\% \\[4pt]
+    Lê Viết Khang & 202416235 & Thử nghiệm MLP, tổng hợp kết quả, phân tích lỗi và giải thích dự đoán bằng LIME, xây dựng giao diện Streamlit và dòng lệnh, hoàn thiện báo cáo. & 20\% \\
+
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\noindent\textbf{Kho mã nguồn lưu trữ (GitHub):} \url{https://github.com/meficnuton/it3190-172876-Nhom24}
+\begin{keynote}{Tóm tắt}
+Đồ án khảo sát 16.175 phản hồi sinh viên trong bộ UIT-VSFC. Câu trung tính chỉ chiếm 4.01\% tập huấn luyện. Nhóm so sánh bốn mô hình bằng Macro-F1 để ba lớp cảm xúc có cùng trọng số khi đánh giá. Song song với phân loại, nhóm dùng luật kết hợp và phân cụm để tìm hiểu mối liên hệ giữa từ ngữ, chủ đề và cảm xúc.
 
-\begin{keynote}{Tóm tắt kết quả nổi bật}
-  Đồ án không lặp lại lý thuyết các thuật toán học máy kinh điển đã có trong giáo trình IT3190, mà bổ sung ngắn gọn \textbf{nền tảng lý thuyết các kỹ thuật ngoài chương trình} (đặc biệt là chuỗi xử lý ngôn ngữ tự nhiên tiếng Việt, biểu diễn văn bản, hình học Cosine, ánh xạ nhân cộng tính $\chi^2$ và giải thích cục bộ LIME), gắn liền với \textbf{chuỗi quyết định thực nghiệm có đối chứng định lượng} trên bộ dữ liệu \textbf{UIT-VSFC} (16.175 câu; Train 11.426, Validation 1.583, Test 3.166):
-  \begin{itemize}
-    \item \textbf{Tiền xử lý 2 nhánh tiếng Việt (5-Fold CV khép kín trên Train):} Tách từ PyVi trước khi bỏ dấu câu và bảo toàn từ phủ định nâng CV5 Macro-F1 từ $0.7197 \pm 0.0072$ lên $\mathbf{0.7254 \pm 0.0105}$ (+0.57 điểm \%, thắng Raw trên 5/5 folds); xóa nhầm phủ định làm sụt còn $0.6745 \pm 0.0066$ và đảo cực 584 câu OOF.
-    \item \textbf{Khai phá dữ liệu văn bản:} Rút trích 391 luật chung và 12 luật hiếm Neutral (Lift tới 23.56$\times$, Conviction 17.28, Kulczynski 0.491; tăng tốc $289\text{s} \to 0.24\text{s}$); phân cụm Spherical K-Means ($K=4$, chuẩn hóa $L_2$) nâng Sentiment Purity từ $0.7157$ lên $\mathbf{0.7751}$ (+5.94 điểm \%).
-    \item \textbf{Lựa chọn mô hình cuối cùng (Test 3.166 câu, 6/6 mô hình đều tăng):} \textbf{XGBoost} (lossguide + L2 + Dampened $\sqrt{\cdot}$) dẫn đầu Test Macro-F1 ($\mathbf{0.7510}$) và lớp hiếm Neutral ($\text{F1} = \mathbf{0.4494}$); \textbf{LogisticRegression} (+AddChi2) xếp \#2 ($0.7462$, Test Accuracy đỉnh $\mathbf{89.39\%}$); \textbf{LinearSVM} (+AddChi2 + Platt) dẫn đầu 5-Fold CV ($\mathbf{0.7592}$, huấn luyện chỉ $1.36\text{s}$); đối chứng mở rộng \textbf{SoftVote-3} đạt $\text{Test Macro-F1} = \mathbf{0.7641}$ ($\text{Acc} = 89.58\%$).
-  \end{itemize}
+Trên tập kiểm thử, XGBoost đạt Macro-F1 cao nhất (0.7510), còn hồi quy logistic có độ chính xác chung cao nhất (89.32\%). XGBoost nhận diện đúng nhiều hơn 28 câu trung tính nhưng cũng gán nhầm thêm 49 câu khen hoặc chê vào lớp này. Sự khác biệt này ảnh hưởng trực tiếp đến số phản hồi mà người phụ trách khảo sát cần đọc lại.
+
 \end{keynote}
 
 % ------------------------------------------------------------------------------
 % MỤC LỤC
 % ------------------------------------------------------------------------------
 \clearpage
+\begingroup
+\singlespacing
+\setlength{\parskip}{0pt}
 \tableofcontents
+\endgroup
 \clearpage
 
 % ------------------------------------------------------------------------------
@@ -253,12 +258,13 @@
 % ------------------------------------------------------------------------------
 \clearpage
 \addcontentsline{toc}{section}{Tài liệu tham khảo}
-\begin{thebibliography}{12}
+\begin{thebibliography}{99}
+  \raggedright
   \small
-  \bibitem{uitvsfc}
-  Nguyen, V. D., Nguyen, K. V., Nguyen, N. L.-T., \& Nguyen, A. G.-T. (2018).
+\bibitem{uitvsfc}
+  Nguyen, K. V., Nguyen, V. D., Nguyen, P. X. V., Truong, T. T. H., \& Nguyen, N. L.-T. (2018).
   \textit{UIT-VSFC: Vietnamese Students' Feedback Corpus for Sentiment Analysis}.
-  10th International Conference on Knowledge and Systems Engineering (KSE 2018), IEEE.
+  KSE 2018, IEEE. \href{https://doi.org/10.1109/KSE.2018.8573337}{doi:10.1109/KSE.2018.8573337}.
 
   \bibitem{jurafsky}
   Jurafsky, D., \& Martin, J. H. (2024).
@@ -290,7 +296,7 @@
 
   \bibitem{lime}
   Ribeiro, M. T., Singh, S., \& Guestrin, C. (2016).
-  \textit{``Why Should I Trust You?'': Explaining the Predictions of Any Classifier (LIME)}.
+  \textit{``Why Should I Trust You?'': Explaining the Predictions of Any Classifier}.
   Proceedings of the 22nd ACM SIGKDD (KDD 2016), 1135--1144.
 
   \bibitem{han2011}
@@ -304,7 +310,7 @@
 
   \bibitem{dhillon2001}
   Dhillon, I. S., \& Modha, D. S. (2001).
-  \textit{Concept Decompositions for Large Sparse Text Data Using Clustering (Spherical K-Means)}.
+  \textit{Concept Decompositions for Large Sparse Text Data Using Clustering}.
   Machine Learning, 42(1), 143--175.
 
   \bibitem{yang1997}
@@ -316,11 +322,6 @@
   Wu, T., Chen, Y., \& Han, J. (2010).
   \textit{Re-examination of interestingness measures in pattern mining: A unified framework}.
   Data Mining and Knowledge Discovery, 21(3), 371--397.
-
-  \bibitem{platt1999}
-  Platt, J. (1999).
-  \textit{Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods}.
-  Advances in Large Margin Classifiers, MIT Press, 61--74.
 
   \bibitem{chawla2002}
   Chawla, N. V., Bowyer, K. W., Hall, L. O., \& Kegelmeyer, W. P. (2002).

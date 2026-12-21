@@ -1,37 +1,17 @@
-\section{Giới thiệu và Mô tả Bài toán Thực tế}
+\section{Giới thiệu bài toán}
+\subsection{Mục tiêu và phạm vi}
+Một phản hồi như \textit{“Thầy giảng rất nhiệt tình nhưng phòng máy hơi nóng”} vừa khen giảng viên vừa góp ý về cơ sở vật chất. Bộ dữ liệu UIT-VSFC~\cite{uitvsfc} gán một nhãn cảm xúc cho cả câu. Vì vậy, kết quả phân loại giúp tổng hợp ý kiến và chọn các câu cần đọc lại, nhưng không cho biết sinh viên đánh giá từng khía cạnh ra sao.
 
-\subsection{Mục đích và kịch bản ứng dụng}
-Cuối mỗi học kỳ, các trường đại học thu thập hàng chục nghìn phiếu góp ý tự do của sinh viên về giảng viên, chương trình đào tạo và cơ sở vật chất. Việc đọc và tổng hợp thủ công tốn nhiều thời gian, đồng thời dễ bỏ sót các phàn nàn cần xử lý gấp (máy chiếu mờ, điều hòa hỏng, thiết bị phòng thực hành lỗi). Đồ án xây dựng một hệ thống phân tích cảm xúc hoàn chỉnh trên bộ dữ liệu tiếng Việt chuẩn \textbf{UIT-VSFC}~\cite{uitvsfc} (16.175 câu) nhằm đáp ứng ba kịch bản sử dụng trực tiếp:
+Nhóm xây dựng hệ thống nhận một câu tiếng Việt và trả về xác suất dự đoán cho ba lớp Negative (tiêu cực), Neutral (trung tính) và Positive (tích cực). Nhãn dự đoán là lớp có xác suất cao nhất. Người phụ trách khảo sát có thể đối chiếu kết quả trên từng câu hoặc xử lý cả tệp phản hồi.
 
-\begin{itemize}
-  \item \textbf{Phản hồi tức thời trên Web:} Nhập một câu góp ý đơn lẻ để xem nhãn cảm xúc, xác suất dự đoán ba lớp, các từ khóa quyết định dự đoán và đối chiếu đồng thời 6 mô hình.
-  \item \textbf{Xử lý hàng loạt cuối kỳ:} Tải lên tệp CSV khảo sát toàn môn học, tự động gán nhãn hàng nghìn câu trong vài giây, thống kê tỷ lệ Tích cực / Trung tính / Tiêu cực và xuất tệp kết quả.
-  \item \textbf{Khai phá tri thức ẩn từ dữ liệu lịch sử:} Rút trích các luật kết hợp dạng $\{\text{Chủ đề} + \text{Từ khóa}\} \Rightarrow \text{Cảm xúc}$ giúp ban chủ nhiệm nắm nhanh nguyên nhân sinh viên hài lòng hoặc không hài lòng.
-\end{itemize}
+\subsection{Hai hướng phân tích}
+\textbf{Phân loại cảm xúc.} Nhóm so sánh hồi quy logistic (LR), Random Forest (RF), XGBoost và mạng nơ-ron truyền thẳng (MLP). Khi xử lý phản hồi mới, cả bốn mô hình chỉ nhận văn bản. Một khó khăn là lớp trung tính có ít mẫu, nên độ chính xác chung có thể che khuất những lỗi ở lớp này.
 
-\subsection{Đặc tả đầu vào, đầu ra và biểu diễn dữ liệu}
-Toàn bộ luồng chuyển đổi dữ liệu từ câu văn bản thô đến kết quả đầu ra được đặc tả ngắn gọn trong Bảng~\ref{tab:io_spec}.
+\textbf{Khai phá dữ liệu.} Trên các phản hồi đã có nhãn, nhóm dùng FP-Growth để tìm những tổ hợp từ và chủ đề thường đi kèm một cảm xúc. Nhóm cũng phân cụm chỉ dựa trên văn bản, rồi đối chiếu các cụm với nhãn cảm xúc và chủ đề.
 
-\begin{table}[H]
-  \centering
-  \caption{Đặc tả đầu vào, biểu diễn dữ liệu và đầu ra của hệ thống UIT-VSFC.}
-  \label{tab:io_spec}
-  \small
-  \begin{tabularx}{\textwidth}{L{2.7cm} Y L{4.6cm}}
-    \toprule
-    \textbf{Thành phần} & \textbf{Đặc tả cụ thể trong hệ thống} & \textbf{Ví dụ minh họa} \\
-    \midrule
-    \textbf{Đầu vào (Input)} & Câu văn bản tiếng Việt thô \code{sentence} (kèm nhãn \code{topic} ở pha khai phá trên tập Train). & \textit{``Thầy giảng rất nhiệt tình nhưng phòng máy hơi nóng colonsad''} \\[4pt]
-    \textbf{Tiền xử lý 2 nhánh} & \code{text\_for\_ml} (tách từ PyVi, giữ nguyên từ phủ định) cho 6 mô hình phân loại; \code{text\_for\_mining} (lọc $\approx 60$ hư từ loãng, giữ phủ định) cho FP-Growth và K-Means. & \code{thầy giảng rất nhiệt\_tình nhưng phòng máy hơi nóng biểu\_tượng buồn} \\[4pt]
-    \textbf{Biểu diễn dữ liệu} & (1) Ma trận thưa TF-IDF $(1,2)$-gram ($20\text{k}$--$25\text{k}$ chiều); (2) Vector dày LSA ($50\text{d}$/$150\text{d}$/$300\text{d}$) và Word2Vec ($100\text{d}$) để đối chứng hoặc nén chiều; (3) Giỏ giao dịch \code{WORD=...}, \code{TOPIC=...}, \code{SENTIMENT=...}. & Vector TF-IDF chuẩn hóa $L_2$ hoặc giỏ \code{['TOPIC=Facility', 'WORD=nóng', 'SENTIMENT=Negative']} \\[4pt]
-    \textbf{Đầu ra (Output)} & (1) Nhãn $\{0\text{: Negative}, 1\text{: Neutral}, 2\text{: Positive}\}$ kèm xác suất 3 lớp; (2) Top từ khóa giải thích (\code{coef\_} / Occlusion / LIME); (3) Tập luật kết hợp (Support, Confidence, Lift, Kulczynski). & \textbf{Negative} (71.4\%); từ khóa kéo nhãn: \code{nhưng}, \code{phòng}, \code{hơi}, \code{buồn}. \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\subsection{Ba thách thức cốt lõi từ dữ liệu thực tế}
+\subsection{Câu hỏi thực nghiệm}
 \begin{enumerate}
-  \item \textbf{Mất cân bằng nặng và lệch phân bố lớp Neutral:} Lớp Neutral chỉ chiếm \textbf{4.01\%} tập Train (458 câu) nhưng tăng tương đối \textbf{+31.42\%} sang tập Test (\textbf{5.27\%}, 167 câu). Nếu đánh giá bằng Accuracy, một mô hình bỏ qua hoàn toàn lớp Neutral vẫn đạt $\approx 91\%$ (\textit{Accuracy Paradox}).
-  \item \textbf{Từ ghép đa âm tiết và phủ định tiếng Việt:} Tách từ theo khoảng trắng làm vỡ nghĩa các từ ghép (\code{nhiệt\_tình}, \code{dễ\_hiểu}); xóa nhầm hư từ phủ định (\code{không}, \code{chưa}, \code{thiếu}) sẽ đảo ngược hoàn toàn cực tính của câu.
-  \item \textbf{Nhiễu học đường đặc thù UIT-VSFC:} Dữ liệu chứa mã ẩn danh tên riêng (\code{wzjwz*}), emoticon dạng chữ (\code{colonsmile}, \code{colonsad}), ký hiệu nội tuyến (\code{9dot5}, \code{turnitindotcom}) và teencode (\code{ko}, \code{dc}).
+\item Chuẩn hóa, tách từ và lọc từ dừng ảnh hưởng thế nào đến dự đoán, đặc biệt ở các câu có từ phủ định?
+\item Một luật có độ tin cậy cao có bao phủ nhiều câu trung tính không? Khi chuẩn hóa vector văn bản, độ thuần khiết của cụm theo cảm xúc và theo chủ đề thay đổi thế nào?
+\item Khi điều chỉnh trọng số lớp, số câu trung tính được nhận diện đúng và số câu bị gán nhầm thay đổi ra sao? Mô hình nào phù hợp khi cần hạn chế bỏ sót phản hồi trung tính?
 \end{enumerate}

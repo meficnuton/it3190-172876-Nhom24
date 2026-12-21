@@ -1,42 +1,114 @@
-\section{Cấu trúc Mã nguồn, Lớp và Phương thức Chính}
+\section{Cấu trúc mã nguồn}
 
-\subsection{Tổ chức thư mục mã nguồn}
-Mã nguồn được tách lớp rõ ràng giữa thư viện lõi dùng chung (\code{src/}), quy trình thực nghiệm từng bước (\code{notebooks/}), ứng dụng giao diện (\code{app/}), kiểm thử tự động (\code{tests/}) và ấn phẩm báo cáo (\code{reports/}):
-
-\begin{lstlisting}
+\begin{lstlisting}[frame=single,basicstyle=\ttfamily\scriptsize,columns=fullflexible]
 sentiment_analysis/
-|-- readme.txt                    # Huong dan cai dat va chay chi tiet
-|-- requirements.txt              # Danh sach goi thu vien Python
-|-- app/streamlit_app.py          # Giao dien Web Demo 3 Tab
-|-- data/                         # external/ (tu dien), raw/, processed/ (parquet)
-|-- models/models_bundle.joblib   # Goi 6 Pipeline da huan luyen dong nhat
-|-- notebooks/                    # 5 Notebooks thuc nghiem thu-sai (01 -> 05)
-|-- reports/                      # Bao cao LaTeX (pdfLaTeX), Slide Beamer, figures/
-|-- results/                      # Ket qua JSON cham diem 6 mo hinh (val/test)
-|-- scripts/                      # Script ket xuat tu dong an pham bao cao
-|-- src/                          # 6 module loi (config .. predict)
-`-- tests/test_smoke.py           # Kiem thu nhanh 4 kich ban cot loi
+|-- app/
+|   `-- streamlit_app.py
+|-- data/
+|   |-- external/
+|   |   |-- stopwords_keep_negation.txt
+|   |   |-- teencode.json
+|   |   `-- uit_emoticons.json
+|   |-- processed/
+|   |   |-- .gitkeep
+|   |   |-- test.parquet
+|   |   |-- train.parquet
+|   |   `-- validation.parquet
+|   `-- raw/
+|       |-- .gitkeep
+|       |-- test.parquet
+|       |-- train.parquet
+|       `-- validation.parquet
+|-- models/
+|   |-- .gitkeep
+|   `-- models_bundle.joblib
+|-- notebooks/
+|   |-- 01_eda_va_tien_xu_ly_tv2.ipynb
+|   |-- 02_khai_pha_du_lieu_tv3.ipynb
+|   |-- 03_mo_hinh_xac_suat_tuyen_tinh_tv4.ipynb
+|   |-- 04_mo_hinh_cay_va_ensemble_tv5.ipynb
+|   `-- 05_mang_noron_mlp_va_tong_hop_tv1.ipynb
+|-- reports/
+|   |-- figures/
+|   |   |-- .gitkeep
+|   |   |-- cm_test_logisticregression.png
+|   |   |-- cm_test_mlp.png
+|   |   |-- cm_test_randomforest.png
+|   |   |-- cm_test_xgboost.png
+|   |   |-- cover_logo_hust_soict.png
+|   |   |-- eda_ablation_study.png
+|   |   |-- eda_length_distribution.png
+|   |   |-- eda_sentiment_dist.png
+|   |   |-- eda_topic_sentiment_heatmap.png
+|   |   |-- error_analysis.png
+|   |   |-- lime_explanations.png
+|   |   |-- master_leaderboard_4models.png
+|   |   |-- mining_fpgrowth_rules.png
+|   |   |-- mining_kmeans_elbow_silhouette.png
+|   |   |-- mining_tsne_clusters.png
+|   |   |-- ml_ensemble_dt_overfit.png
+|   |   |-- ml_ensemble_features.png
+|   |   |-- ml_ensemble_rf_vs_xgb.png
+|   |   |-- ml_linear_bow_vs_tfidf.png
+|   |   |-- ml_linear_comparison.png
+|   |   |-- ml_linear_imbalance.png
+|   |   |-- mlp_ablation.png
+|   |   |-- web_tab1.png
+|   |   |-- web_tab2.png
+|   |   `-- web_tab3.png
+|   |-- latex/
+|   |   |-- sections/
+|   |   |   |-- 01_gioi_thieu.tex
+|   |   |   |-- 02_co_so_ly_thuyet_nlp.tex
+|   |   |   |-- 03_du_lieu_va_thiet_ke.tex
+|   |   |   |-- 04_ket_qua_thuc_nghiem.tex
+|   |   |   |-- 05_he_thong_va_huong_dan.tex
+|   |   |   |-- 06_cau_truc_ma_nguon.tex
+|   |   |   |-- 07_kho_khan_giai_phap.tex
+|   |   |   `-- 08_kham_pha_ket_luan.tex
+|   |   `-- main.tex
+|   |-- slides/
+|   |   `-- main.tex
+|   |-- Bao_Cao_BTL_UIT_VSFC.docx
+|   |-- Bao_Cao_BTL_UIT_VSFC.pdf
+|   |-- Bao_Cao_BTL_UIT_VSFC_LaTeX.pdf
+|   |-- final_report.md
+|   |-- Overleaf_Bao_Cao_IT3190.zip
+|   |-- Overleaf_Slide_Bao_Ve_IT3190.zip
+|   |-- Slide_Bao_Ve_BTL_UIT_VSFC.pptx
+|   |-- Slide_Bao_Ve_BTL_UIT_VSFC_Beamer.pdf
+|   |-- summary_tv1_final.json
+|   |-- summary_tv2_eda.json
+|   |-- summary_tv3_mining.json
+|   |-- summary_tv4_linear.json
+|   `-- summary_tv5_ensemble.json
+|-- results/
+|   |-- .gitkeep
+|   |-- test_logisticregression.json
+|   |-- test_mlp.json
+|   |-- test_randomforest.json
+|   |-- test_xgboost.json
+|   |-- validation_logisticregression.json
+|   |-- validation_mlp.json
+|   |-- validation_randomforest.json
+|   `-- validation_xgboost.json
+|-- scripts/
+|   |-- build_deliverables_l0.py
+|   `-- docx_academic_helpers.py
+|-- src/
+|   |-- __init__.py
+|   |-- config.py
+|   |-- data_loader.py
+|   |-- evaluate.py
+|   |-- mining.py
+|   |-- predict.py
+|   `-- preprocess.py
+|-- tests/
+|   `-- test_smoke.py
+|-- .gitignore
+|-- CONTRIBUTING.md
+|-- HUONG_DAN_COMMIT_GITHUB_NHOM24.md
+|-- README.md
+|-- readme.txt
+`-- requirements.txt
 \end{lstlisting}
-
-\subsection{Vai trò các module, lớp và phương thức chính}
-Sáu module trong \code{src/} được dùng chung xuyên suốt 5 notebook, giao diện dòng lệnh CLI và ứng dụng Web (Bảng~\ref{tab:modules}), xoay quanh lớp trung tâm \code{SentimentPredictor}.
-
-\begin{table}[H]
-  \centering
-  \caption{Mô tả các module, lớp và phương thức cốt lõi trong thư mục \code{src/}.}
-  \label{tab:modules}
-  \footnotesize
-  \setlength{\tabcolsep}{4.5pt}
-  \begin{tabularx}{\textwidth}{L{3.25cm} L{5.35cm} Y}
-    \toprule
-    \textbf{File / Lớp} & \textbf{Hàm / Phương thức chính} & \textbf{Vai trò trong hệ thống} \\
-    \midrule
-    \code{src/config.py} & \code{seed\_everything(seed=42)}, hằng đường dẫn và ánh xạ nhãn & Cố định \code{RANDOM\_SEED=42} toàn cục, chuẩn hóa kích thước 3 tập và bảng nhãn $\{0,1,2\}$ / $\{0,1,2,3\}$. \\[4pt]
-    \code{src/data\_loader.py} & \code{download\_raw\_uit\_vsfc()}, \code{build\_processed\_dataset()}, \code{load\_processed\_data()} & Tải UIT-VSFC, kiểm tra kích thước chuẩn (11.426 / 1.583 / 3.166) và lưu định dạng Parquet. \\[4pt]
-    \code{src/preprocess.py} & \code{normalize\_base\_text()}, \code{preprocess\_for\_ml()}, \code{preprocess\_dataframe()} & Chuẩn hóa Unicode NFC, khôi phục ký hiệu UIT, giải mã emoticon/teencode, tách từ PyVi, sinh 2 nhánh \code{text\_for\_ml} và \code{text\_for\_mining}. \\[4pt]
-    \code{src/mining.py} & \code{build\_sentiment\_transactions()}, \code{mine\_sentiment\_rules()} & Chuyển câu thành giỏ giao dịch, gọi \code{mlxtend.fpgrowth} và \code{association\_rules}, tối ưu khai phá nhanh lớp hiếm Neutral. \\[4pt]
-    \code{src/evaluate.py} & \code{evaluate\_predictions()}, \code{save\_evaluation\_result()}, \code{load\_leaderboard()} & Tính Macro-F1, Weighted-F1, Accuracy, F1 từng lớp; xuất Confusion Matrix và đọc bảng xếp hạng JSON. \\[4pt]
-    \code{src/predict.py} \newline Lớp \code{SentimentPredictor} & \code{load\_models()}, \code{available\_models()}, \code{predict\_one()}, \code{predict\_all()}, \code{predict\_batch()}, \code{explain\_keywords()} & Nạp \code{models\_bundle.joblib}, dự đoán câu đơn/hàng loạt và giải thích từ khóa (nội tại \code{coef\_}/\code{log\_prob} hoặc Leave-One-Token-Out). \\
-    \bottomrule
-  \end{tabularx}
-\end{table}

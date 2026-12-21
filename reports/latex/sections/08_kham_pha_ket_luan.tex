@@ -1,19 +1,17 @@
-\section{Khám phá Mới, Hạn chế và Kết luận}
+\clearpage
+\section{Kết luận và hướng phát triển}
+\label{sec:conclusion}
 
-\subsection{Bốn khám phá chính rút ra từ thực nghiệm}
-\begin{enumerate}
-  \item \textbf{Tiền xử lý đúng đặc thù NLP tiếng Việt và hình học Cosine mang lại lợi ích vượt trội:} Chuẩn hóa Unicode NFC, giữ dấu câu trước khi tách từ PyVi và bảo toàn từ phủ định nâng 5-Fold CV Macro-F1 trên Train thêm \textbf{+0.57 điểm \%} (thắng Raw trên 5/5 folds, tránh đảo cực 584 câu OOF mà không rò rỉ Validation); còn \textbf{Spherical K-Means} (\code{Normalizer(l2)} $\approx$ Cosine) đẩy Sentiment Purity từ 0.7157 lên \textbf{0.7751} (+5.94 điểm \%).
-  \item \textbf{Ánh xạ nhân cộng tính \code{AdditiveChi2Sampler} và tinh chỉnh lưới tham số tạo bước nhảy lớn trên văn bản thưa:} \code{AdditiveChi2Sampler(steps=2)}~\cite{vedaldi2012} kết hợp lưới $(C=1.0, w_{\text{Neu}}=3.5\times)$ đẩy LogisticRegression lên Val $0.7956$, 5-Fold CV đỉnh $0.7543$, Test Acc đỉnh $89.32\%$ trong chỉ $0.95\text{s}$; đồng thời kéo MLP thuần \code{scikit-learn} lên Test Macro-F1 $0.7353$ (Acc $88.44\%$).
-  \item \textbf{Cả 4/4 mô hình đại diện 4 họ thuật toán đều cải thiện đồng loạt khi tinh chỉnh đúng bản chất toán học:} Lọc \code{SelectKBest(chi2, 3000) + Entropy} kéo RandomForest lên $0.7320$ (Acc $87.24\%$, F1 Neutral \#2 đạt $0.4039$); XGBoost (\code{lossguide} + L2 + Dampened $\sqrt{\cdot}$) giữ ngôi \#1 ($0.7510$, $\text{F1 Neu} = 0.4494$).
-  \item \textbf{Lựa chọn mô hình linh hoạt theo mục tiêu triển khai và đối chứng tổ hợp:} XGBoost dẫn đầu về Macro-F1 và lớp hiếm Neutral; LogisticRegression tối ưu tốc độ ($0.95\text{s}$), dẫn đầu 5-Fold CV ($0.7543$) và Test Accuracy ($89.32\%$); đối chứng mở rộng \textbf{SoftVote-3} (LR + XGB + MLP) cân bằng tốt với Macro-F1 $0.7472$ và Acc $89.04\%$.
-\end{enumerate}
+\subsection{Ý nghĩa của kết quả}
+\textbf{Tiền xử lý.} Với hồi quy logistic, nhóm đạt Macro-F1 trung bình cao nhất khi chuẩn hóa và tách từ nhưng vẫn giữ các từ dừng. Các câu đảo cực ở Mục~\ref{sec:pre_results} cho thấy vì sao việc mở rộng danh sách từ dừng có thể làm mất thông tin cần thiết khi phân loại.
 
-\subsection{Hạn chế hiện tại và hướng phát triển}
-\begin{itemize}
-  \item \textbf{Hạn chế từ dữ liệu:} Lớp Neutral quá ít ở Train (4.01\%) và nhóm câu siêu ngắn 1--5 từ (tỷ lệ lỗi 20.65\%) thiếu ngữ cảnh; một nửa số lỗi Test của XGBoost (50.13\%, 196/391 câu) tập trung tại ranh giới lớp Neutral.
-  \item \textbf{Hạn chế từ biểu diễn TF-IDF $(1,2)$:} Chưa nắm bắt tốt các câu khen dùng cấu trúc phủ định/so sánh phức tạp (như câu ID~12) và dễ bị kéo bởi thiên lệch từ khóa chủ đề Facility (như câu ID~31).
-  \item \textbf{Hướng phát triển:} Bổ sung mẫu cho lớp Neutral, đóng gói tổ hợp SoftVote-3 / Stacking kèm đặc trưng cấu trúc câu, và mở rộng sang mô hình ngôn ngữ ngữ cảnh tiếng Việt (như PhoBERT) để xử lý câu ghép dài và phủ định lồng nhiều tầng.
-\end{itemize}
+\textbf{Khai phá dữ liệu.} Luật có độ tin cậy cao giúp tìm những cách diễn đạt điển hình, nhưng có thể chỉ bao phủ một phần nhỏ lớp đích. Khi giữ số cụm bằng số chủ đề, chuẩn hóa vector đầu vào cải thiện độ thuần khiết theo cảm xúc, trong khi độ thuần khiết theo chủ đề không thay đổi. Vì vậy, nếu cần chuyển phản hồi đến từng bộ phận, chỉ dựa vào các cụm từ vựng này là chưa đủ.
 
-\subsection{Kết luận}
-Nhóm đã hoàn thành trọn vẹn quy trình đồ án IT3190 trên bộ dữ liệu \textbf{UIT-VSFC}: từ hệ thống hóa cơ sở lý thuyết NLP tiếng Việt và các kỹ thuật bổ trợ ngoài giáo trình, khám phá dữ liệu, thử--sai tiền xử lý 2 nhánh, khai phá luật FP-Growth (\code{mlxtend} kèm Conviction, Kulczynski, IR) và phân cụm Spherical K-Means / t-SNE (Cosine), đến đối sánh và tinh chỉnh sâu 4 mô hình đại diện 4 họ thuật toán (\textbf{LogisticRegression}, \textbf{RandomForest}, \textbf{XGBoost}, \textbf{MLP}), giải thích cục bộ LIME, phân tích lỗi tập Test và đóng gói Web Demo Streamlit 3 Tab cùng CLI. Kết quả thực nghiệm minh bạch xác lập \textbf{XGBoost} ($\text{Test Macro-F1} = 0.7510$, $\text{F1 Neu} = 0.4494$) và \textbf{LogisticRegression} ($\text{Test Acc} = 89.32\%$, $\text{5-Fold CV} = 0.7543$, huấn luyện $0.95\text{s}$) là hai phương án tối ưu tương ứng với mục tiêu ưu tiên chất lượng lớp hiếm và mục tiêu triển khai siêu nhẹ.
+\textbf{Lựa chọn mô hình.} Trong thí nghiệm hồi quy logistic, trọng số cân bằng giúp nhận ra thêm câu trung tính, đồng thời làm tăng số câu bị gán nhầm. Khi so sánh bốn mô hình trên Test, nhóm ưu tiên XGBoost nếu mục tiêu là hạn chế bỏ sót. Nếu thời gian đọc lại phản hồi có hạn, hồi quy logistic cho danh sách ngắn hơn với tỷ lệ câu thực sự trung tính cao hơn (Bảng~\ref{tab:neutral_test}).
+
+\subsection{Giới hạn của đánh giá và hướng phát triển}
+\textbf{Đánh giá trên dữ liệu mới.} Nhóm chọn cấu hình của từng mô hình trên Validation, sau đó notebook 05 dùng thứ hạng trên Test để đặt mô hình mặc định cho ứng dụng. Dù XGBoost đứng đầu trên cả hai tập, Test đã tham gia vào quyết định cuối cùng. Trong lần đánh giá tiếp theo, nhóm cần cố định cả cấu hình lẫn mô hình mặc định trước khi kiểm thử trên phản hồi của một học kỳ khác.
+
+\textbf{Kiểm chứng vai trò của từ phủ định.} Phiên bản E loại cả từ phủ định, từ chỉ mức độ và từ nối. Để đo riêng ảnh hưởng của phủ định, nhóm có thể so sánh hai danh sách từ dừng chỉ khác nhau ở các từ như \textit{không}, \textit{chưa}, \textit{chẳng}, rồi đánh giá trên cùng các lượt chia với từng mô hình.
+
+\textbf{Phân tích theo từng khía cạnh.} Trong ví dụ mở đầu báo cáo, sinh viên khen cách giảng của thầy nhưng phàn nàn về nhiệt độ phòng máy. Một nhãn duy nhất cho cả câu không thể hiện được cả hai ý. Để hỗ trợ nhà trường chuyển góp ý đến đúng bộ phận, bước tiếp theo là gán nhãn riêng cho từng ý trong câu và đánh giá khả năng nhận diện cả khía cạnh được nhắc đến lẫn cảm xúc đi kèm.

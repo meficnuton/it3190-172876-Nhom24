@@ -1,56 +1,53 @@
-\section{Chức năng Hệ thống và Hướng dẫn Sử dụng}
+\section{Hệ thống và hướng dẫn sử dụng}
 
-\subsection{Giao diện Web Demo tương tác (Streamlit -- 3 phân hệ)}
-Ứng dụng demo (\code{app/\allowbreak streamlit\_app.py}) nạp đồng bộ cả 6 pipeline đã huấn luyện từ \code{models/\allowbreak models\_bundle.joblib} thông qua lớp trung tâm \code{SentimentPredictor} (\code{src/predict.py}), chia thành 3 phân hệ rõ ràng:
+\subsection{Giao diện hệ thống}
+Ứng dụng web được xây dựng bằng Streamlit, sử dụng bốn pipeline đã huấn luyện được lưu trong \code{models/models\_bundle.joblib}. Hệ thống gồm ba tab.
 
-\begin{itemize}
-  \item \textbf{Tab 1 -- Dự đoán và so sánh 6 mô hình (Hình~\ref{fig:web_tab1}):} Cho phép nhập tự do hoặc chọn nhanh 4 câu mẫu (Khen, Chê, Trung tính, Câu ghép/Phủ định); hiển thị chuỗi sau tiền xử lý \code{text\_for\_ml}, nhãn dự đoán, xác suất 3 lớp, top từ khóa đóng góp và bảng đối chiếu đồng thời cả 6 mô hình.
-  \item \textbf{Tab 2 -- Bảng xếp hạng thực nghiệm (Hình~\ref{fig:web_tab2}):} Đọc trực tiếp tệp JSON chấm điểm trong \code{results/} để hiển thị bảng tổng sắp Macro-F1, Accuracy, F1 (Neutral) và biểu đồ đánh đổi thời gian huấn luyện.
-  \item \textbf{Tab 3 -- Dự đoán hàng loạt CSV (Hình~\ref{fig:web_tab3}):} Tải lên tệp CSV chứa cột \code{sentence} (hỗ trợ tự nhận diện UTF-8, UTF-16, cp1258), chạy suy luận theo lô bằng mô hình tùy chọn, vẽ biểu đồ phân bố kết quả và tải xuống \code{uit\_vsfc\_predictions.csv}.
-\end{itemize}
+\paragraph{Dự đoán cảm xúc.}
+Người dùng nhập câu phản hồi hoặc chọn câu mẫu, sau đó chọn mô hình cần phân tích. Hệ thống hiển thị câu sau tiền xử lý, nhãn dự đoán, xác suất của ba lớp và các từ khóa ảnh hưởng đến kết quả. Bảng bên dưới cho phép so sánh cả bốn mô hình trên cùng một câu (Hình~\ref{fig:web_tab1}).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \framedfig{0.72\textwidth}{web_tab1.png}
-  \caption{Giao diện Web Tab 1: dự đoán câu đơn, giải thích từ khóa và đối chiếu đồng thời 6 mô hình.}
+  \includegraphics[width=0.96\linewidth,height=0.63\textheight,keepaspectratio]{ui_tab1_4models.png}
+  \caption{Giao diện dự đoán cảm xúc và so sánh bốn mô hình.}
   \label{fig:web_tab1}
 \end{figure}
 
-\begin{figure}[H]
+\paragraph{Kết quả thực nghiệm.}
+Tab thứ hai tổng hợp kết quả từ thư mục \code{results/}, gồm Macro-F1, Accuracy, F1 của từng lớp và thời gian huấn luyện. Biểu đồ dùng hai cột đặt cạnh nhau để so sánh Macro-F1 và F1 của lớp Neutral trên cùng thang đo. Người dùng có thể đối chiếu các mô hình trước khi lựa chọn mô hình để phân tích phản hồi (Hình~\ref{fig:web_tab2}).
+
+\begin{figure}[htbp]
   \centering
-  \begin{subfigure}[b]{0.48\textwidth}
-    \centering
-    \framedfig{0.96\textwidth}{web_tab2.png}
-    \caption{Tab 2: Bảng xếp hạng thực nghiệm từ \code{results/}.}
-    \label{fig:web_tab2}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}[b]{0.48\textwidth}
-    \centering
-    \framedfig{0.96\textwidth}{web_tab3.png}
-    \caption{Tab 3: Xử lý hàng loạt CSV và xuất kết quả.}
-    \label{fig:web_tab3}
-  \end{subfigure}
-  \caption{Hai phân hệ theo dõi kết quả thực nghiệm (Tab 2) và gán nhãn hàng loạt theo lô CSV (Tab 3).}
+  \includegraphics[width=0.96\linewidth,height=0.63\textheight,keepaspectratio]{ui_tab2_4models.png}
+  \caption{Giao diện so sánh kết quả thực nghiệm và thời gian huấn luyện.}
+  \label{fig:web_tab2}
 \end{figure}
 
-\subsection{Hướng dẫn cài đặt, chạy CLI và Web Demo}
-Hướng dẫn đầy đủ được đóng gói trong \code{readme.txt} tại thư mục gốc dự án. Quy trình cài đặt và kiểm chạy nhanh gồm 4 bước:
+\paragraph{Xử lý phản hồi hàng loạt.}
+Người dùng tải lên tệp CSV có cột \code{sentence} và chọn mô hình dự đoán. Hệ thống bổ sung nhãn cảm xúc và độ tin cậy vào từng dòng, hiển thị biểu đồ phân bố cảm xúc và cho phép tải xuống tệp kết quả. Chức năng này phù hợp với việc tổng hợp phản hồi sau một đợt khảo sát. Ví dụ trong Hình~\ref{fig:web_tab3}, Logistic Regression xử lý tệp mẫu gồm năm câu và dự đoán hai câu tích cực, hai câu tiêu cực và một câu trung tính.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth,height=0.63\textheight,keepaspectratio]{ui_tab3_4models.png}
+  \caption{Giao diện dự đoán hàng loạt và xuất kết quả ra tệp CSV.}
+  \label{fig:web_tab3}
+\end{figure}
+
+\subsection{Hướng dẫn cài đặt và chạy hệ thống}
+Các lệnh sau được thực hiện tại thư mục gốc của dự án. Với bản bàn giao đã có tệp mô hình, người dùng có thể chạy ứng dụng ngay sau khi cài đặt thư viện. Các bước chuẩn bị lại dữ liệu và huấn luyện mô hình được trình bày trong \code{readme.txt}.
 
 \begin{lstlisting}[language=bash]
-# 1. Tao moi truong ao va cai dat thu vien (Python 3.11+)
+# Tao moi truong ao (Python 3.11) va cai thu vien
 python -m venv .venv
 .\.venv\Scripts\activate
 pip install -r requirements.txt
 
-# 2. Tai va tien xu ly 2 nhanh du lieu UIT-VSFC (tao data/processed/*.parquet)
-python -m src.data_loader
-
-# 3. Du doan nhanh qua dong lenh (CLI) tren ca 6 mo hinh
-python -m src.predict --model all \
-  "Thay giang rat nhiet tinh nhung phong may hoi nong colonsad"
-
-# 4. Khoi chay Web Demo Streamlit va kiem thu nhanh (Smoke Test)
+# Khoi dong ung dung
 streamlit run app/streamlit_app.py
+
+# Du doan bang dong lenh
+python -m src.predict --model all "Thay giang nhiet tinh"
+
+# Chay kiem thu
 pytest tests/test_smoke.py -v
 \end{lstlisting}

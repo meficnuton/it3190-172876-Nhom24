@@ -30,3 +30,12 @@ data/raw/cache/
 # OS files
 .DS_Store
 Thumbs.db
+
+# LaTeX build artifacts & draft Beamer slides (chưa theo template HUST)
+reports/slides/
+reports/*Beamer.pdf
+reports/latex/*.aux
+reports/latex/*.log
+reports/latex/*.out
+reports/latex/*.toc
+reports/latex/main.pdf
