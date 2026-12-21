@@ -8,7 +8,7 @@ Dự án giải quyết bài toán phân loại cảm xúc phản hồi sinh vi�
 ## 🏆 Bảng Tổng sắp Thực nghiệm Chính thức (4 Mô hình — Nâng cấp Mức 1, Tập Test 3,166 câu)
 
 | Hạng | Mô hình | Nhóm phương pháp (Nâng cấp Mức 1) | Val Macro-F1 | 5-Fold CV (Train) | Test Macro-F1 | Test Accuracy | Test F1 (Neutral) | Train (s) |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **#1** | **`XGBoost`** | Boosting (`lossguide` + L2 + `Dampened`) | **0.7960** | 0.7514 ± 0.0123 | **0.7510** | 87.65% | **0.4494** | 30.57 |
 | **#2** | **`LogisticRegression`** | Tuyến tính Softmax + `AddChi2(2)` (`C=1.0`, `w_Neu=3.5x`) | 0.7956 | **0.7543 ± 0.0192** | **0.7357** | **89.32%** | 0.3728 | **0.95** |
 | **#3** | `MLP` | Mạng Nơ-ron thuần `sklearn` (`Chi2-3k + AddChi2(2)`) | 0.7808 | 0.7369 ± 0.0138 | **0.7353** | 88.44% | 0.3818 | 28.10 |
@@ -20,9 +20,9 @@ Dự án giải quyết bài toán phân loại cảm xúc phản hồi sinh vi�
 
 ## 📦 Ấn phẩm Bàn giao Cuối kỳ (Chuẩn Slide L0 — IT3190)
 
-- 📄 **Báo cáo Đồ án Chính thức (LaTeX PDF & Mã nguồn):**
-  - [`reports/Bao_Cao_BTL_UIT_VSFC_LaTeX.pdf`](reports/Bao_Cao_BTL_UIT_VSFC_LaTeX.pdf)
-  - [`reports/latex/main.tex`](reports/latex/main.tex)
+- 📄 **Báo cáo Đồ án Word & PDF (7 Chương theo Slide 8–9 L0, trọng tâm Quyết định Chọn Mô hình):**
+  - [`reports/Bao_Cao_BTL_UIT_VSFC.docx`](reports/Bao_Cao_BTL_UIT_VSFC.docx)
+  - [`reports/Bao_Cao_BTL_UIT_VSFC.pdf`](reports/Bao_Cao_BTL_UIT_VSFC.pdf)
 - 📝 **Bản Tổng hợp Markdown:** [`reports/final_report.md`](reports/final_report.md)
 - 🖥️ **Bộ Slide Bảo vệ 16:9 (14 slides ~ 15 phút + Speaker Notes):** [`reports/Slide_Bao_Ve_BTL_UIT_VSFC.pptx`](reports/Slide_Bao_Ve_BTL_UIT_VSFC.pptx)
 - 📋 **Hướng dẫn Cài đặt & Chạy chi tiết (theo Slide 8 L0):** [`readme.txt`](readme.txt)
@@ -45,7 +45,7 @@ python -m src.data_loader
 
 ### Bước 3: Danh mục 5 Notebooks Thực nghiệm (`notebooks/`)
 | File Notebook | Nội dung thử–sai chính |
-| :--- | :---: | :--- |
+| :--- | :--- |
 | `01_eda_va_tien_xu_ly_tv2.ipynb` | Khám phá phân bố lệch `Neutral`, `Topic × Sentiment`, ngoại lai IQR & Thử–sai tiền xử lý 5 cấp độ |
 | `02_khai_pha_du_lieu_tv3.ipynb` | Luật kết hợp `FP-Growth` (`mlxtend`) + Khai phá lớp hiếm `Neutral` & Cụm `LSA + K-Means + t-SNE` |
 | `03_mo_hinh_xac_suat_tuyen_tinh_tv4.ipynb` | So sánh `BoW/TF-IDF`, `SMOTE` vs `Class Weight`, `AddChi2(2)` & tinh chỉnh lưới `(C, w_Neu)` cho `LogisticRegression` |
