@@ -9,10 +9,10 @@ Dự án giải quyết bài toán phân loại cảm xúc phản hồi sinh vi�
 
 | Hạng | Mô hình | Nhóm phương pháp (Nâng cấp Mức 1) | TV | Val Macro-F1 | 5-Fold CV (Train) | Test Macro-F1 | Test Accuracy | Test F1 (Neutral) | Train (s) |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **#1** | **`XGBoost`** | Boosting (`lossguide` + L2 + `Dampened`) | **TV5** | **0.7960** | 0.7514 ± 0.0123 | **0.7510** | 87.65% | **0.4494** | 30.57 |
-| **#2** | **`LogisticRegression`** | Tuyến tính Softmax + `AddChi2(2)` (`C=1.0`, `w_Neu=3.5x`) | **TV4** | 0.7956 | **0.7543 ± 0.0192** | **0.7357** | **89.32%** | 0.3728 | **0.95** |
-| **#3** | `MLP` | Mạng Nơ-ron thuần `sklearn` (`Chi2-3k + AddChi2(2)`) | **TV1** | 0.7808 | 0.7369 ± 0.0138 | **0.7353** | 88.44% | 0.3818 | 28.10 |
-| **#4** | `RandomForest` | Bagging (`Chi2-3k` + `Entropy` + `max_f=0.05`) | **TV5** | 0.7669 | 0.7349 ± 0.0223 | **0.7320** | 87.24% | 0.4039 | 1.78 |
+| **#1** | **`XGBoost`** | Boosting (`lossguide` + L2 + `Dampened`) | **0.7960** | 0.7514 ± 0.0123 | **0.7510** | 87.65% | **0.4494** | 30.57 |
+| **#2** | **`LogisticRegression`** | Tuyến tính Softmax + `AddChi2(2)` (`C=1.0`, `w_Neu=3.5x`) | 0.7956 | **0.7543 ± 0.0192** | **0.7357** | **89.32%** | 0.3728 | **0.95** |
+| **#3** | `MLP` | Mạng Nơ-ron thuần `sklearn` (`Chi2-3k + AddChi2(2)`) | 0.7808 | 0.7369 ± 0.0138 | **0.7353** | 88.44% | 0.3818 | 28.10 |
+| **#4** | `RandomForest` | Bagging (`Chi2-3k` + `Entropy` + `max_f=0.05`) | 0.7669 | 0.7349 ± 0.0223 | **0.7320** | 87.24% | 0.4039 | 1.78 |
 
 > **Đối chứng mở rộng (`SoftVote-3` = `0.40·LR + 0.35·XGBoost + 0.25·MLP`):** đạt **`Test Macro-F1 = 0.7472`**, **`Test Accuracy = 89.04%`**, **`Test F1 (Neutral) = 0.4116`**. Phân cụm **Spherical K-Means (`K=4`, L2/Cosine)** đạt **`Sentiment Purity = 0.7751`** (`+5.94` điểm % so với `K-Means` Euclid `0.7157`).
 
@@ -46,11 +46,11 @@ python -m src.data_loader
 ### Bước 3: Danh mục 5 Notebooks Thực nghiệm (`notebooks/`)
 | File Notebook | Phụ trách | Nội dung thử–sai chính |
 | :--- | :---: | :--- |
-| `01_eda_va_tien_xu_ly_tv2.ipynb` | **TV2** | Khám phá phân bố lệch `Neutral`, `Topic × Sentiment`, ngoại lai IQR & Thử–sai tiền xử lý 5 cấp độ |
-| `02_khai_pha_du_lieu_tv3.ipynb` | **TV3** | Luật kết hợp `FP-Growth` (`mlxtend`) + Khai phá lớp hiếm `Neutral` & Cụm `LSA + K-Means + t-SNE` |
-| `03_mo_hinh_xac_suat_tuyen_tinh_tv4.ipynb` | **TV4** | So sánh `BoW/TF-IDF`, `SMOTE` vs `Class Weight`, `AddChi2(2)` & tinh chỉnh lưới `(C, w_Neu)` cho `LogisticRegression` |
-| `04_mo_hinh_cay_va_ensemble_tv5.ipynb` | **TV5** | Chẩn đoán Overfitting cây đơn, `TF-IDF` vs `Word2Vec/LSA`, `RandomForest` vs `XGBoost` |
-| `05_mang_noron_mlp_va_tong_hop_tv1.ipynb` | **TV1** | `sklearn MLPClassifier`, Bảng tổng sắp 4 mô hình, Ma trận quyết định, `LIME` & Phân tích lỗi |
+| `01_eda_va_tien_xu_ly_tv2.ipynb` | Khám phá phân bố lệch `Neutral`, `Topic × Sentiment`, ngoại lai IQR & Thử–sai tiền xử lý 5 cấp độ |
+| `02_khai_pha_du_lieu_tv3.ipynb` | Luật kết hợp `FP-Growth` (`mlxtend`) + Khai phá lớp hiếm `Neutral` & Cụm `LSA + K-Means + t-SNE` |
+| `03_mo_hinh_xac_suat_tuyen_tinh_tv4.ipynb` | So sánh `BoW/TF-IDF`, `SMOTE` vs `Class Weight`, `AddChi2(2)` & tinh chỉnh lưới `(C, w_Neu)` cho `LogisticRegression` |
+| `04_mo_hinh_cay_va_ensemble_tv5.ipynb` | Chẩn đoán Overfitting cây đơn, `TF-IDF` vs `Word2Vec/LSA`, `RandomForest` vs `XGBoost` |
+| `05_mang_noron_mlp_va_tong_hop_tv1.ipynb` | `sklearn MLPClassifier`, Bảng tổng sắp 4 mô hình, Ma trận quyết định, `LIME` & Phân tích lỗi |
 
 ### Bước 4: Dự đoán CLI, Web Demo, Kiểm tra & Xuất Báo cáo
 ```powershell
