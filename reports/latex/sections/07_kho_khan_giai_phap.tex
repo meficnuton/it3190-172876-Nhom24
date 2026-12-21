@@ -1,0 +1,22 @@
+\section{Các Vấn đề Khó khăn Gặp phải và Cách Giải quyết}
+
+Trong quá trình thực nghiệm trực tiếp từ dữ liệu thô, nhóm đã gặp và xử lý định lượng \textbf{6 vấn đề kỹ thuật thực tế} ảnh hưởng trực tiếp tới độ chính xác và thời gian chạy (Bảng~\ref{tab:challenges}).
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp 6 khó khăn thực tế đã gặp, nguyên nhân gốc rễ và giải pháp kiểm chứng.}
+  \label{tab:challenges}
+  \small
+  \begin{tabularx}{\textwidth}{L{3.4cm} L{4.6cm} Y}
+    \toprule
+    \textbf{Vấn đề gặp phải} & \textbf{Nguyên nhân gốc rễ} & \textbf{Cách giải quyết và kết quả} \\
+    \midrule
+    1. Accuracy cao giả tạo (\textit{Accuracy Paradox}) và lệch lớp Neutral & Lớp Neutral chỉ chiếm 4.01\% Train nhưng tăng lên 5.27\% Test; mô hình bỏ qua Neutral vẫn đạt $\approx 91\%$ Accuracy. & Đổi thước đo chính sang Macro-F1; áp dụng Class Weight / Dampened nâng Recall (Neu) của LR từ \textbf{9.59\% $\to$ 54.79\%}. \\[4pt]
+    2. Đảo ngược nghĩa câu khi dùng stopwords tải sẵn & Danh sách stopwords phổ thông xóa luôn \code{không}, \code{chưa}, \code{thiếu} -- phá vỡ phạm vi phủ định, biến câu chê thành câu khen. & Kiểm chứng Ablation 5-Fold CV trên Train (CV5 F1 tụt từ 0.7254 còn 0.6745, đảo cực \textbf{584 câu OOF}); tách 2 nhánh bảo toàn 100\% từ phủ định. \\[4pt]
+    3. Mất trắng luật Neutral và \code{mlxtend} chạy chậm (289s) & Ngưỡng chung (\code{sup=0.008, conf=0.65}) loại sạch Neutral; hạ \code{sup=0.0015} toàn cục khiến \code{fpgrowth} tốn $\approx 5$ phút. & Viết nhánh \code{\_mine\_target\_sentiment\_fast} chạy \code{fpgrowth} trên 458 câu Neutral rồi đối chiếu mẫu số toàn tập: giảm từ \textbf{289s $\to$ 0.24s}, ra \textbf{12 luật} Lift tới \textbf{23.56$\times$}. \\[4pt]
+    4. SMOTE nhiễu và lỗi lệch chiều \code{explain\_keywords} & SMOTE nội suy nhiễu trên 25.000 chiều thưa; \code{AdditiveChi2Sampler(2)} mở rộng số cột lên $3\times$ làm lệch chỉ số \code{coef\_} của LogisticRegression. & Dùng \code{AdditiveChi2Sampler(2)} + tinh chỉnh lưới $(C, w_{\text{Neu}})$; vá kiểm tra khớp chiều trong \code{src/predict.py} để chuyển sạch về Leave-One-Token-Out. \\[4pt]
+    5. Cây đơn Overfit, RF mù nút và \code{StandardScaler} ở MLP & DecisionTree sâu học vẹt (0.9980 vs 0.6989); RF trên 20k chiều bị \code{sqrt} gặp toàn 0; \code{StandardScaler} khuếch đại nhiễu các chiều SVD đuôi. & Lọc \code{Chi2-3k + Entropy} kéo RF lên 0.7320 (Acc 87.24\%); XGBoost \code{lossguide+L2} (0.7510); MLP thuần \code{sklearn} (\code{Chi2+AddChi2}) đạt 0.7353. \\[4pt]
+    6. LIME cắt từ ghép và K-Means Euclid lệch độ dài & LIME mặc định cắt dấu gạch dưới; K-Means Euclid chịu nhiễu biên độ độ dài câu trên không gian văn bản. & Truyền \code{split\_expression=r'\textbackslash s+'} cho LIME; thêm \code{Normalizer(l2)} thành \textbf{Spherical K-Means} đẩy Purity từ $0.7157 \to 0.7751$. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
