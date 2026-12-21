@@ -1,0 +1,36 @@
+{
+  "model_name": "RandomForest",
+  "split": "test",
+  "timestamp": "2026-12-19T09:52:43",
+  "num_samples": 3166,
+  "accuracy": 0.8724,
+  "macro_f1": 0.732,
+  "weighted_f1": 0.8703,
+  "f1_negative": 0.8922,
+  "f1_neutral": 0.4039,
+  "f1_positive": 0.9,
+  "confusion_matrix": [
+    [
+      1274,
+      33,
+      102
+    ],
+    [
+      54,
+      62,
+      51
+    ],
+    [
+      119,
+      45,
+      1426
+    ]
+  ],
+  "figure_path": "reports\\figures\\cm_test_randomforest.png",
+  "family": "Bagging (Chi2-3k + Entropy)",
+  "member": "TV5",
+  "cv_macro_f1_mean": 0.7349,
+  "cv_macro_f1_std": 0.0223,
+  "train_time_sec": 1.78,
+  "latency_ms_per_sent": 0.0638
+}

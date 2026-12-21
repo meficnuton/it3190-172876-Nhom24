@@ -1,0 +1,36 @@
+{
+  "model_name": "RandomForest",
+  "split": "validation",
+  "timestamp": "2026-12-19T09:52:43",
+  "num_samples": 1583,
+  "accuracy": 0.897,
+  "macro_f1": 0.7669,
+  "weighted_f1": 0.897,
+  "f1_negative": 0.9113,
+  "f1_neutral": 0.4658,
+  "f1_positive": 0.9236,
+  "confusion_matrix": [
+    [
+      637,
+      21,
+      47
+    ],
+    [
+      18,
+      34,
+      21
+    ],
+    [
+      38,
+      18,
+      749
+    ]
+  ],
+  "figure_path": null,
+  "family": "Bagging (Chi2-3k + Entropy)",
+  "member": "TV5",
+  "cv_macro_f1_mean": 0.7349,
+  "cv_macro_f1_std": 0.0223,
+  "train_time_sec": 1.78,
+  "latency_ms_per_sent": 0.0638
+}

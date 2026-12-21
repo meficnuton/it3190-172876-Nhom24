@@ -1,0 +1,36 @@
+{
+  "model_name": "XGBoost",
+  "split": "validation",
+  "timestamp": "2026-12-19T09:53:14",
+  "num_samples": 1583,
+  "accuracy": 0.9128,
+  "macro_f1": 0.796,
+  "weighted_f1": 0.9142,
+  "f1_negative": 0.928,
+  "f1_neutral": 0.5223,
+  "f1_positive": 0.9377,
+  "confusion_matrix": [
+    [
+      651,
+      22,
+      32
+    ],
+    [
+      16,
+      41,
+      16
+    ],
+    [
+      31,
+      21,
+      753
+    ]
+  ],
+  "figure_path": null,
+  "family": "Boosting (Lossguide + L2 + Dampened)",
+  "member": "TV5",
+  "cv_macro_f1_mean": 0.7514,
+  "cv_macro_f1_std": 0.0123,
+  "train_time_sec": 30.57,
+  "latency_ms_per_sent": 0.0644
+}
