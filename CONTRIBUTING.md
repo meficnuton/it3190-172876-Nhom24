@@ -1,6 +1,6 @@
 # Quy chuẩn Phối hợp & Nghiệm thu Code (BTL UIT-VSFC)
 
-Để cả 5 thành viên ghép code và số liệu vào Báo cáo một cách trơn tru, tuân thủ tuyệt đối **phạm vi môn Học máy và Khai phá dữ liệu** (6 mô hình cốt lõi + Khai phá luật kết hợp FP-Growth & K-Means thuần trực quan hóa), mọi thành viên **bắt buộc tuân thủ 5 quy tắc** dưới đây:
+Để cả 5 thành viên ghép code và số liệu vào Báo cáo một cách trơn tru, tuân thủ tuyệt đối **phạm vi môn Học máy và Khai phá dữ liệu** (4 mô hình cốt lõi: `LogisticRegression`, `RandomForest`, `XGBoost`, `MLP` + Khai phá luật kết hợp FP-Growth & K-Means thuần trực quan hóa), mọi thành viên **bắt buộc tuân thủ 5 quy tắc** dưới đây:
 
 ---
 
@@ -12,7 +12,7 @@
   ```
 * **NGHIÊM CẤM** tự đọc file CSV ngoài, tự gọi `train_test_split`, hoặc xóa bớt dòng của `val_df` (1,583 câu) và `test_df` (3,166 câu).
 * Chọn đúng cột văn bản cho bài toán của bạn:
-  * **Học máy cổ điển & Mạng Nơ-ron cơ bản MLP** (NB, LR, LinearSVM, RandomForest, XGBoost, MLP): dùng cột `text_for_ml`.
+  * **Học máy cổ điển & Mạng Nơ-ron cơ bản MLP** (LogisticRegression, RandomForest, XGBoost, MLP): dùng cột `text_for_ml`.
   * **Khai phá dữ liệu** (Luật kết hợp FP-Growth, K-Means/LSA/t-SNE thuần khám phá, WordCloud): dùng cột `text_for_mining`.
 
 ## 2. Chống Rò rỉ Dữ liệu (No Data Leakage – Giảng viên hỏi rất kỹ!)
@@ -21,17 +21,17 @@
 * Tinh chỉnh siêu tham số (`C`, `alpha`, `max_depth`, `n_estimators`...) dựa trên điểm `Macro-F1` của tập **`validation`** và đánh giá độ bền vững qua **5-Fold Stratified CV trên Train**. Tập **`test`** chỉ chạy chốt số liệu đúng 1 lần ở bước cuối cùng.
 
 ## 3. Chấm điểm qua đúng 1 hàm chuẩn duy nhất
-* Mọi mô hình phân loại trong bộ **6 mô hình cốt lõi** đều phải chấm điểm bằng hàm khóa sẵn trong `src/evaluate.py`:
+* Mọi mô hình phân loại trong bộ **4 mô hình cốt lõi** đều phải chấm điểm bằng hàm khóa sẵn trong `src/evaluate.py`:
   ```python
-  from src.evaluate import evaluate_and_save
+  from src.evaluate import save_evaluation_result
 
-  evaluate_and_save(
+  save_evaluation_result(
+      model_name="LogisticRegression",
+      split="test",
       y_true=test_df["sentiment"],
       y_pred=y_pred_test,
-      model_name="LinearSVM_Calibrated_TFIDF_TV4",
-      split="test",
-      member_name="TV4",
-      notes="TF-IDF (1,2)-gram, C=0.5, Platt Calibration + Dampened sample_weight",
+      extra_info={"family": "Tuyến tính Softmax + AddChi2(2)", "member": "TV4"},
+      save_cm=True,
   )
   ```
 * Hàm này sẽ tự động sinh file `.json` vào `results/` và ảnh Confusion Matrix đồng bộ màu sắc vào `reports/figures/`.

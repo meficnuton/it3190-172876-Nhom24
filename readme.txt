@@ -14,9 +14,8 @@ De tai: He thong Phan tich Cam xuc Phan hoi Sinh vien Tieng Viet (UIT-VSFC)
    - Ngon ngu: Python 3.11+
    - Thu vien chinh (xem chi tiet trong requirements.txt):
      * scikit-learn >= 1.4.0  (TF-IDF, TruncatedSVD, KMeans, t-SNE, SelectKBest,
-                               MultinomialNB, LogisticRegression, LinearSVC,
-                               CalibratedClassifierCV, DecisionTree, RandomForest,
-                               MLPClassifier)
+                               AdditiveChi2Sampler, LogisticRegression,
+                               DecisionTree, RandomForest, MLPClassifier)
      * xgboost >= 2.0.3       (XGBClassifier)
      * mlxtend >= 0.23.0      (TransactionEncoder, fpgrowth, association_rules)
      * imbalanced-learn >= 0.12.0 (SMOTE, RandomOverSampler)
@@ -41,9 +40,9 @@ De tai: He thong Phan tich Cam xuc Phan hoi Sinh vien Tieng Viet (UIT-VSFC)
    Buoc 2 - Chay lan luot 5 Notebooks thuc nghiem (trong thu muc notebooks/):
      01_eda_va_tien_xu_ly_tv2.ipynb         (TV2: EDA & Thu-sai Tien xu ly)
      02_khai_pha_du_lieu_tv3.ipynb          (TV3: FP-Growth mlxtend & K-Means/t-SNE)
-     03_mo_hinh_xac_suat_tuyen_tinh_tv4.ipynb (TV4: BoW/TF-IDF, NB, LR, LinearSVM)
+     03_mo_hinh_xac_suat_tuyen_tinh_tv4.ipynb (TV4: BoW/TF-IDF, Imbalance, LogisticRegression)
      04_mo_hinh_cay_va_ensemble_tv5.ipynb   (TV5: DecisionTree, RF, XGBoost)
-     05_mang_noron_mlp_va_tong_hop_tv1.ipynb (TV1: sklearn MLP, Tong sap 6 mo hinh, LIME, Loi)
+     05_mang_noron_mlp_va_tong_hop_tv1.ipynb (TV1: sklearn MLP, Tong sap 4 mo hinh, LIME, Loi)
      (Co the chay bang lenh:
       jupyter nbconvert --to notebook --execute --inplace notebooks/<ten_file>.ipynb)
 
@@ -64,10 +63,10 @@ De tai: He thong Phan tich Cam xuc Phan hoi Sinh vien Tieng Viet (UIT-VSFC)
    - app/streamlit_app.py   : Giao dien Web Demo 3 Tab
    - data/external/         : Tu dien emoticon, teencode, stopwords giu phu dinh
    - data/raw/ & processed/ : Du lieu goc va du lieu da lam sach 2 nhanh
-   - models/                : Goi 6 mo hinh da huan luyen (models_bundle.joblib)
+   - models/                : Goi 4 mo hinh da huan luyen (models_bundle.joblib)
    - notebooks/             : 5 Notebooks thuc nghiem tung buoc (TV1 - TV5)
    - reports/               : Bao cao .docx/.pdf, Slide .pptx, cac file JSON & bieu do
-   - results/               : Ket qua cham diem JSON cua 6 mo hinh (val/test)
+   - results/               : Ket qua cham diem JSON cua 4 mo hinh (val/test)
    - scripts/               : Script ket xuat bao cao va slide tu dong
    - src/                   : 6 module ma nguon chinh (config, data_loader, preprocess,
                               mining, evaluate, predict)

@@ -100,8 +100,8 @@ def load_all_data() -> dict[str, Any]:
     tv1 = _load_json(REPORTS_DIR / "summary_tv1_final.json")
     val_lb = load_leaderboard("validation")
     test_lb = load_leaderboard("test")
-    if len(val_lb) != 6 or len(test_lb) != 6:
-        raise RuntimeError(f"Cần đủ 6 mô hình trong results/ (val={len(val_lb)}, test={len(test_lb)}).")
+    if len(val_lb) != 4 or len(test_lb) != 4:
+        raise RuntimeError(f"Cần đủ 4 mô hình trong results/ (val={len(val_lb)}, test={len(test_lb)}).")
     return {
         "tv2": tv2,
         "tv3": tv3,
@@ -110,7 +110,7 @@ def load_all_data() -> dict[str, Any]:
         "tv1": tv1,
         "val_lb": val_lb,
         "test_lb": test_lb,
-        "models_by_name": {r["Model"]: r for r in tv1["leaderboard_6models"]},
+        "models_by_name": {r["Model"]: r for r in tv1["leaderboard_4models"]},
     }
 
 
@@ -170,11 +170,11 @@ def _build_frontmatter(doc: docx.Document, data: dict[str, Any], toc_entries: Se
         doc,
         ["Thành viên", "MSSV", "Nhiệm vụ chính trong đồ án", "Đóng góp"],
         [
-            ["[Họ và tên Thành viên 1 (TV1)]", "[MSSV TV1]", "Nhóm trưởng; xây dựng & thử nghiệm `MLPClassifier` (`scikit-learn`), bảng tổng sắp 6 mô hình, giải thích `LIME`, phân tích lỗi Test, Web Demo Streamlit & tổng hợp báo cáo (`05_mang_noron_mlp_va_tong_hop_tv1.ipynb`)", "20%"],
-            ["[Họ và tên Thành viên 2 (TV2)]", "[MSSV TV2]", "Khám phá dữ liệu (EDA), phát hiện `Neutral Shift` & ngoại lai IQR, tự thử–sai quy trình tiền xử lý 2 nhánh và Ablation 5 cấp độ (`01_eda_va_tien_xu_ly_tv2.ipynb`)", "20%"],
-            ["[Họ và tên Thành viên 3 (TV3)]", "[MSSV TV3]", "Khai phá luật kết hợp `FP-Growth` bằng `mlxtend`, thiết kế lọc lớp hiếm `Neutral` và trực quan hóa không gian `LSA + K-Means + t-SNE` (`02_khai_pha_du_lieu_tv3.ipynb`)", "20%"],
-            ["[Họ và tên Thành viên 4 (TV4)]", "[MSSV TV4]", "Thử nghiệm `BoW` vs `TF-IDF`, `SMOTE` vs `Class Weight`, huấn luyện & tinh chỉnh `MultinomialNB`, `LogisticRegression`, `LinearSVM` + `5-Fold CV` (`03_mo_hinh_xac_suat_tuyen_tinh_tv4.ipynb`)", "20%"],
-            ["[Họ và tên Thành viên 5 (TV5)]", "[MSSV TV5]", "Chẩn đoán Overfitting cây đơn, đối chiếu `TF-IDF` vs `LSA/Word2Vec`, huấn luyện & tối ưu trọng số `RandomForest` vs `XGBoost` + `5-Fold CV` (`04_mo_hinh_cay_va_ensemble_tv5.ipynb`)", "20%"],
+            ["Lê Viết Khang (TV1)", "202416235", "Nhóm trưởng; xây dựng & thử nghiệm `MLPClassifier` (`scikit-learn`), bảng tổng sắp 4 mô hình, giải thích `LIME`, phân tích lỗi Test, Web Demo Streamlit & tổng hợp báo cáo (`05_mang_noron_mlp_va_tong_hop_tv1.ipynb`)", "20%"],
+            ["Lê Anh Quân (TV2)", "202416325", "Khám phá dữ liệu (EDA), phát hiện `Neutral Shift` & ngoại lai IQR, tự thử–sai quy trình tiền xử lý 2 nhánh và Ablation 5 cấp độ (`01_eda_va_tien_xu_ly_tv2.ipynb`)", "20%"],
+            ["Nguyễn Văn Sơn (TV3)", "202416339", "Khai phá luật kết hợp `FP-Growth` bằng `mlxtend`, thiết kế lọc lớp hiếm `Neutral` và trực quan hóa không gian `LSA + K-Means + t-SNE` (`02_khai_pha_du_lieu_tv3.ipynb`)", "20%"],
+            ["Hoàng Nhân Phúc (TV4)", "202416315", "Thử nghiệm `BoW` vs `TF-IDF`, `SMOTE` vs `Class Weight`, ánh xạ `AdditiveChi2Sampler` và tinh chỉnh lưới siêu tham số `(C, class_weight)` cho `LogisticRegression` + `5-Fold CV` (`03_mo_hinh_xac_suat_tuyen_tinh_tv4.ipynb`)", "20%"],
+            ["Phạm Ngọc Thành (TV5)", "202416354", "Chẩn đoán Overfitting cây đơn, đối chiếu `TF-IDF` vs `LSA/Word2Vec`, huấn luyện & tối ưu trọng số `RandomForest` vs `XGBoost` + `5-Fold CV` (`04_mo_hinh_cay_va_ensemble_tv5.ipynb`)", "20%"],
         ],
         col_fractions=[0.24, 0.13, 0.51, 0.12],
         center_align_cols={1, 3},
@@ -205,7 +205,7 @@ def _build_ch1(doc: docx.Document, data: dict[str, Any]) -> None:
         ["Thành phần", "Đặc tả cụ thể trong hệ thống", "Ví dụ minh họa"],
         [
             ["Đầu vào (Input)", "Một câu văn bản tiếng Việt thô `sentence` (kèm tùy chọn nhãn `topic` ở pha khai phá Train).", "\"Thầy giảng rất nhiệt tình nhưng phòng máy hơi nóng colonsad\""],
-            ["Tiền xử lý 2 nhánh", "`text_for_ml` (giữ phủ định, tách từ `PyVi`) cho 6 mô hình phân loại; `text_for_mining` (lọc hư từ loãng) cho `FP-Growth`/`K-Means`.", "\"thầy giảng rất nhiệt_tình nhưng phòng máy hơi nóng biểu_tượng buồn\""],
+            ["Tiền xử lý 2 nhánh", "`text_for_ml` (giữ phủ định, tách từ `PyVi`) cho 4 mô hình phân loại; `text_for_mining` (lọc hư từ loãng) cho `FP-Growth`/`K-Means`.", "\"thầy giảng rất nhiệt_tình nhưng phòng máy hơi nóng biểu_tượng buồn\""],
             ["Cách biểu diễn dữ liệu", "1) Ma trận thưa `TF-IDF (1,2)`-gram (20,000–25,000 chiều);\n2) Vector đặc `LSA (TruncatedSVD)` 50d/150d/300d & `Word2Vec` 100d;\n3) Giỏ giao dịch `WORD=...`, `TOPIC=...`, `SENTIMENT=...` cho `FP-Growth`.", "Vector TF-IDF chuẩn hóa L2 hoặc giỏ `['TOPIC=Facility', 'WORD=nóng', 'SENTIMENT=Negative']`"],
             ["Đầu ra (Output)", "1) Nhãn `{0: Negative, 1: Neutral, 2: Positive}` + xác suất 3 lớp;\n2) Top từ khóa giải thích đóng góp (`coef_` / Occlusion / `LIME`);\n3) Tập luật kết hợp (`Support`, `Confidence`, `Lift`).", "Negative (71.4%), từ khóa kéo lỗi: `nhưng`, `phòng`, `hơi`, `buồn`."],
         ],
@@ -280,7 +280,7 @@ def _build_ch2(doc: docx.Document, data: dict[str, Any]) -> None:
     add_docx_figure(doc, _fig("eda_ablation_study.png"), "Hình 2.3: So sánh định lượng 5 cấp độ tiền xử lý bằng Stratified 5-Fold CV khép kín trên tập Train (11,426 câu).", max_width_in=5.9)
     add_dash_item(doc, "Bài học 1 — Tách từ PyVi sau chuẩn hóa nền: ", f"Giữ nguyên dấu câu khi gọi `ViTokenizer.tokenize` giúp nối đúng từ ghép (`nhiệt_tình`, `dễ_hiểu`), nâng `5-Fold CV Macro-F1` trên Train từ `0.7197 ± 0.0072` lên **`0.7254 ± 0.0105`** (`+0.57` điểm %, vượt Raw ổn định trên **`{beats_folds}/5` folds**, `CV5 F1 Neutral` tăng từ `0.3381 → 0.3499`).")
     add_dash_item(doc, "Bài học 2 — Tuyệt đối không xóa từ phủ định: ", f"Khi thử xóa danh sách stopwords phổ thông (gồm cả `không`, `chưa`, `thiếu`), `CV5 Macro-F1` tụt thẳng xuống `0.6745 ± 0.0066` (`-5.09` điểm % so với pipeline chuẩn) và làm đảo ngược cực tính hoàn toàn `{data['tv2']['flipped_count_broken_stopwords']}` câu dự đoán Out-of-Fold trên Train (ví dụ `\"chưa hiệu quả .\"` bị cắt còn `\"hiệu_quả\"` và đoán sai thành `Positive`).")
-    add_dash_item(doc, "Bài học 3 — Kiến trúc 2 nhánh tách biệt: ", "Nhánh `text_for_ml` giữ toàn bộ từ cho 6 mô hình học có giám sát; nhánh `text_for_mining` lọc ~60 hư từ rỗng nghĩa (`và`, `của`, `là`...) nhưng vẫn bảo toàn từ phủ định để chạy `FP-Growth` và `K-Means`.")
+    add_dash_item(doc, "Bài học 3 — Kiến trúc 2 nhánh tách biệt: ", "Nhánh `text_for_ml` giữ toàn bộ từ cho 4 mô hình học có giám sát; nhánh `text_for_mining` lọc ~60 hư từ rỗng nghĩa (`và`, `của`, `là`...) nhưng vẫn bảo toàn từ phủ định để chạy `FP-Growth` và `K-Means`.")
 
     add_heading_h2(doc, "2.3. Quyết định Lựa chọn Phương pháp và Mô hình (Trọng tâm thiết kế)")
     add_p(
@@ -292,12 +292,10 @@ def _build_ch2(doc: docx.Document, data: dict[str, Any]) -> None:
         doc,
         ["Bước / Mô hình", "Vai trò & Nâng cấp Mức 1", "Lý do chọn & Giả thuyết kiểm chứng", "Kết quả / Ghi nhận (Test 3,166 câu)"],
         [
-            ["1. MultinomialNB", "Baseline xác suất (`fit_prior=False`)", "Đặt mốc tham chiếu cực nhanh; tắt tiên nghiệm lệch lớp ($P(\\text{Neu})=0.0401$) sang tiên nghiệm đều giúp cứu lớp `Neutral`.", f"Test Macro-F1 tăng lên `{m_map['MultinomialNB']['Macro-F1']:.4f}` (`F1 Neu = {m_map['MultinomialNB']['F1 (Neu)']:.4f}`), train chỉ `{m_map['MultinomialNB']['Train Time (s)']:.2f}s`."],
-            ["2. LogisticRegression", "Tuyến tính Softmax + `AddChi2(2)`", "Bổ sung ánh xạ nhân cộng tính `AdditiveChi2Sampler(steps=2)` (Vedaldi & Zisserman, 2012) + `class_weight` làm dịu (`4.5x`).", f"Vọt lên hạng #2 với `Test Macro-F1 = {m_map['LogisticRegression']['Macro-F1']:.4f}` và **Test Accuracy đỉnh `{m_map['LogisticRegression']['Accuracy']*100:.2f}%`**."],
-            ["3. LinearSVM (Calibrated)", "Tối đa lề + `AddChi2(2)` + Platt", "Đối chứng Kernel (`Linear/Cosine`, `RBF/L2`, `Poly`, `Sigmoid`); bỏ nhân kép trọng số và dùng `AddChi2(2)` + Platt Scaling `sqrt(balanced)`.", f"5-Fold CV cao nhất 6 mô hình (`{m_map['LinearSVM']['CV Macro-F1']:.4f}`), `Test Macro-F1 = {m_map['LinearSVM']['Macro-F1']:.4f}`, train chỉ `{m_map['LinearSVM']['Train Time (s)']:.2f}s`."],
-            ["4. RandomForest", "Bagging (`Chi2-3k` + `Entropy`)", "Khắc phục Overfitting cây đơn (`Gap +0.2991`) và lỗi chia nút mù trên 20k chiều thưa bằng `SelectKBest(chi2, 3000)` + `entropy` + `max_features=0.05`.", f"`Test Macro-F1 = {m_map['RandomForest']['Macro-F1']:.4f}`, `Test Acc = {m_map['RandomForest']['Accuracy']*100:.2f}%` (`+3.95` điểm % Acc so với 20k gốc)."],
-            ["5. XGBoost", "Boosting (`lossguide` + L2 + `Dampened`)", "Chiến lược tăng trưởng theo lá `grow_policy='lossguide'` (`max_leaves=31`), điều chuẩn `reg_lambda=2.0` và trọng số `Dampened sqrt (2.88x)`.", f"Dẫn đầu bảng tổng sắp (`#1`) với `Test Macro-F1 = {m_map['XGBoost']['Macro-F1']:.4f}` và đỉnh `F1 (Neu) = {m_map['XGBoost']['F1 (Neu)']:.4f}`."],
-            ["6. MLPClassifier (sklearn)", "Mạng Nơ-ron thuần `sklearn`", "Dùng trực tiếp `Chi2(3000) + AddChi2(2) + MLP(64, alpha=0.5, ES=False)` với `sample_weight = sqrt(balanced)` (bỏ hẳn `imblearn`).", f"Nhảy lên hạng #4 với `Test Macro-F1 = {m_map['MLP']['Macro-F1']:.4f}`, `F1 (Neu) = {m_map['MLP']['F1 (Neu)']:.4f}` (khắc phục lỗi nén SVD mờ từ hiếm)."],
+            ["1. LogisticRegression", "Tuyến tính Softmax + `AddChi2(2)`", "Bổ sung ánh xạ nhân cộng tính `AdditiveChi2Sampler(steps=2)` (Vedaldi & Zisserman, 2012) + tinh chỉnh lưới `(C, class_weight)` (`C=1.0`, `w(Neu)=3.5x`).", f"5-Fold CV đỉnh (`{m_map['LogisticRegression']['CV Macro-F1']:.4f}`), **Test Accuracy đỉnh `{m_map['LogisticRegression']['Accuracy']*100:.2f}%`**, `Test Macro-F1 = {m_map['LogisticRegression']['Macro-F1']:.4f}`, train chỉ `{m_map['LogisticRegression']['Train Time (s)']:.2f}s`."],
+            ["2. RandomForest", "Bagging (`Chi2-3k` + `Entropy`)", "Khắc phục Overfitting cây đơn (`Gap +0.2991`) và lỗi chia nút mù trên 20k chiều thưa bằng `SelectKBest(chi2, 3000)` + `entropy` + `max_features=0.05`.", f"`Test Macro-F1 = {m_map['RandomForest']['Macro-F1']:.4f}`, `Test Acc = {m_map['RandomForest']['Accuracy']*100:.2f}%` (`+3.95` điểm % Acc so với 20k gốc)."],
+            ["3. XGBoost", "Boosting (`lossguide` + L2 + `Dampened`)", "Chiến lược tăng trưởng theo lá `grow_policy='lossguide'` (`max_leaves=31`), điều chuẩn `reg_lambda=2.0` và trọng số `Dampened sqrt (2.88x)`.", f"Dẫn đầu bảng tổng sắp (`#1`) với `Test Macro-F1 = {m_map['XGBoost']['Macro-F1']:.4f}` và đỉnh `F1 (Neu) = {m_map['XGBoost']['F1 (Neu)']:.4f}`."],
+            ["4. MLPClassifier (sklearn)", "Mạng Nơ-ron thuần `sklearn`", "Dùng trực tiếp `Chi2(3000) + AddChi2(2) + MLP(64, alpha=0.5, ES=False)` với `sample_weight = sqrt(balanced)` (bỏ hẳn `imblearn`).", f"`Test Macro-F1 = {m_map['MLP']['Macro-F1']:.4f}`, `Test Acc = {m_map['MLP']['Accuracy']*100:.2f}%`, `F1 (Neu) = {m_map['MLP']['F1 (Neu)']:.4f}` (khắc phục lỗi nén SVD mờ từ hiếm)."],
         ],
         col_fractions=[0.18, 0.20, 0.32, 0.30],
         font_pt=9.2,
@@ -321,7 +319,7 @@ def _build_ch2(doc: docx.Document, data: dict[str, Any]) -> None:
     )
     add_p(
         doc,
-        f"Đặc biệt, thực nghiệm chứng minh **mỗi họ mô hình cần một cơ chế cân bằng và điều chuẩn riêng**: (1) `MultinomialNB` tắt tiên nghiệm lệch (`fit_prior=False`) nhảy `Val Macro-F1` từ `0.6736` lên **`0.7707`**; (2) `LogisticRegression` và `LinearSVM` kết hợp ánh xạ nhân cộng tính **`AdditiveChi2Sampler(steps=2)`** cùng trọng số làm dịu (`4.5x` và `sqrt(balanced) = 2.88x`) nâng `Val Macro-F1` lên **`0.7833`** và **`0.7968`**; (3) `RandomForest` lọc `SelectKBest(chi2, 3000)` + `criterion='entropy'` + `class_weight` `3.5x` vọt từ `0.7143` lên **`0.7669`**; (4) `XGBoost` dùng trọng số làm dịu `Dampened sqrt (2.88x)` + `grow_policy='lossguide'` (`max_leaves=31`, `reg_lambda=2.0`) nâng `Val Macro-F1` từ `0.7521` lên **`0.7960`**; và (5) `MLPClassifier` dùng trực tiếp `Chi2(3000) + AddChi2(2)` với `sample_weight = sqrt(balanced)` (`early_stopping=False`, `alpha=0.5`) đạt **`0.7808`** trong 1 pipeline `sklearn` thuần.",
+        f"Đặc biệt, thực nghiệm chứng minh **mỗi họ mô hình cần một cơ chế cân bằng và điều chuẩn riêng**: (1) `LogisticRegression` kết hợp ánh xạ nhân cộng tính **`AdditiveChi2Sampler(steps=2)`** cùng tinh chỉnh lưới `(C=1.0, w_Neu=3.5x)` nâng `Val Macro-F1` lên **`{m_map['LogisticRegression']['Val Macro-F1']:.4f}`**; (2) `RandomForest` lọc `SelectKBest(chi2, 3000)` + `criterion='entropy'` + `class_weight` `3.5x` vọt từ `0.7143` lên **`0.7669`**; (3) `XGBoost` dùng trọng số làm dịu `Dampened sqrt (2.88x)` + `grow_policy='lossguide'` (`max_leaves=31`, `reg_lambda=2.0`) nâng `Val Macro-F1` từ `0.7521` lên **`0.7960`**; và (4) `MLPClassifier` dùng trực tiếp `Chi2(3000) + AddChi2(2)` với `sample_weight = sqrt(balanced)` (`early_stopping=False`, `alpha=0.5`) đạt **`0.7808`** trong 1 pipeline `sklearn` thuần.",
     )
     add_docx_figure(doc, _fig("ml_linear_imbalance.png"), "Hình 2.5: Đối chiếu Không xử lý vs SMOTE (Train-only) vs Class Weight (huấn luyện trên Train, đánh giá trên Validation).", max_width_in=5.4)
 
@@ -334,11 +332,11 @@ def _build_ch2(doc: docx.Document, data: dict[str, Any]) -> None:
             ["`datasets`, `pandas`, `pyarrow`", "Tải bộ UIT-VSFC từ HuggingFace và lưu đọc định dạng Parquet.", "Kiểm tra kích thước chuẩn, chống rò rỉ và đồng bộ hóa schema."],
             ["`pyvi` (`ViTokenizer`)", "Tách từ ghép tiếng Việt bằng mô hình CRF có sẵn.", "Xây dựng quy trình chuẩn hóa nền 6 bước trước khi tách từ và nhánh lọc hư từ bảo toàn phủ định."],
             ["`mlxtend` (`fpgrowth`, `association_rules`)", "Thuật toán khai phá tập phổ biến FP-Growth và sinh luật kết hợp.", "Xây dựng bước tạo giỏ giao dịch từ khóa–chủ đề và nhánh lọc lớp hiếm `Neutral` tốc độ cao (`src/mining.py`)."],
-            ["`scikit-learn`, `imbalanced-learn`", "Vector hóa `TfidfVectorizer`, `TruncatedSVD`, `KMeans`, `TSNE`, `SelectKBest`, `SMOTE`, `RandomOverSampler` và 5 mô hình (`NB`, `LR`, `LinearSVC`, `RF`, `MLPClassifier`).", "Thiết kế thử–sai từng bước, `5-Fold Stratified CV`, chọn trọng số `Dampened` cho Calibrated SVM và oversampling trong pipeline cho MLP."],
+            ["`scikit-learn`, `imbalanced-learn`", "Vector hóa `TfidfVectorizer`, `TruncatedSVD`, `KMeans`, `TSNE`, `SelectKBest`, `AdditiveChi2Sampler`, `SMOTE`, `RandomOverSampler` và 3 mô hình (`LR`, `RF`, `MLPClassifier`).", "Thiết kế thử–sai từng bước, `5-Fold Stratified CV`, tinh chỉnh lưới `(C, class_weight)` cho LR và pipeline thuần `sklearn` cho MLP."],
             ["`xgboost` (`XGBClassifier`)", "Thư viện Gradient Boosting cây quyết định tốc độ cao (`hist`).", "So sánh trực tiếp trọng số `Balanced (8.3x)` vs `Dampened (2.88x)` và tinh chỉnh độ sâu cây."],
             ["`gensim` (`Word2Vec`)", "Huấn luyện vector từ nhúng để đối chứng với TF-IDF trong NB04.", "Viết bộ biến đổi `MeanWord2VecVectorizer` tương thích `scikit-learn`."],
             ["`lime` (`LimeTextExplainer`)", "Giải thích đóng góp từng từ ở cấp độ câu đơn lẻ.", "Cấu hình `split_expression=r'\\s+'` để giữ nguyên từ ghép tiếng Việt khi nhiễu mẫu."],
-            ["`streamlit`, `matplotlib`, `seaborn`", "Xây dựng giao diện Web Demo 3 tab và trực quan hóa biểu đồ.", "Tích hợp `SentimentPredictor`, bảng đối chiếu 6 mô hình và xử lý CSV đa bảng mã."],
+            ["`streamlit`, `matplotlib`, `seaborn`", "Xây dựng giao diện Web Demo 3 tab và trực quan hóa biểu đồ.", "Tích hợp `SentimentPredictor`, bảng đối chiếu 4 mô hình và xử lý CSV đa bảng mã."],
         ],
         col_fractions=[0.24, 0.36, 0.40],
         font_pt=9.2,
@@ -418,9 +416,9 @@ def _build_ch3(doc: docx.Document, data: dict[str, Any]) -> None:
         f"Trong 5 cấu hình `MLPClassifier`, phương án **`{tv1['best_mlp_config']}`** đạt `Val Macro-F1` cao nhất (**`{best_mlp_row['Val Macro-F1']:.4f}`**, `F1 Neutral = {best_mlp_row['F1 (Neu)']:.4f}`), cải thiện vượt trội so với bản không cân bằng (`{base_mlp_row['Val Macro-F1']:.4f}`) và cả bản `SVD+StandardScaler` cũ (`0.7405`) mà chỉ cần 1 pipeline `scikit-learn` thuần (không phụ thuộc `imblearn`).",
     )
 
-    add_heading_h2(doc, "3.3. Bảng Tổng sắp 6 Mô hình và Ma trận Quyết định Chọn Mô hình Cuối cùng")
+    add_heading_h2(doc, "3.3. Bảng Tổng sắp 4 Mô hình và Ma trận Quyết định Chọn Mô hình Cuối cùng")
     lb_rows = []
-    for idx, r in enumerate(tv1["leaderboard_6models"], start=1):
+    for idx, r in enumerate(tv1["leaderboard_4models"], start=1):
         lb_rows.append([
             f"#{idx}",
             r["Model"],
@@ -441,23 +439,21 @@ def _build_ch3(doc: docx.Document, data: dict[str, Any]) -> None:
         right_align_cols={2, 3, 4, 5, 6, 7},
         font_pt=9.2,
     )
-    add_docx_figure(doc, _fig("master_leaderboard_6models.png"), "Hình 3.4: Bảng tổng sắp 6 mô hình trên tập Test và biểu đồ đánh đổi Thời gian – Macro-F1.", max_width_in=6.0)
+    add_docx_figure(doc, _fig("master_leaderboard_4models.png"), "Hình 3.4: Bảng tổng sắp 4 mô hình trên tập Test và biểu đồ đánh đổi Thời gian – Macro-F1.", max_width_in=6.0)
 
     xgb_m = m_map["XGBoost"]
     lr_m = m_map["LogisticRegression"]
-    svm_m = m_map["LinearSVM"]
-    nb_m = m_map["MultinomialNB"]
     mlp_m = m_map["MLP"]
     rf_m = m_map["RandomForest"]
     sv_ext = tv1.get("soft_vote_extension")
-    top_m = tv1["leaderboard_6models"][0]
+    top_m = tv1["leaderboard_4models"][0]
     top_slug = top_m["Model"].lower()
     add_sublabel(doc, "Phân tích Ra Quyết định Chọn Mô hình Cuối cùng (Model Selection Trade-off):")
     add_dash_item(doc, "Lựa chọn #1 (Ưu tiên chất lượng toàn diện & lớp hiếm Neutral) — XGBoost: ", f"Dẫn đầu trên tập Test với **`Test Macro-F1 = {xgb_m['Macro-F1']:.4f}`**, `Val Macro-F1 = {xgb_m['Val Macro-F1']:.4f}` và **đỉnh `F1 (Neu) = {xgb_m['F1 (Neu)']:.4f}`** nhờ cơ chế `lossguide` + điều chuẩn `L2` + trọng số `Dampened sqrt`. Đánh đổi là thời gian huấn luyện `{xgb_m['Train Time (s)']:.2f}s`.")
-    add_dash_item(doc, "Lựa chọn #2/#3 (Ưu tiên tốc độ, độ gọn nhẹ & Accuracy đỉnh) — LogisticRegression & LinearSVM (+AddChi2): ", f"`LogisticRegression` đạt hạng #2 (`Test Macro-F1 = {lr_m['Macro-F1']:.4f}`, **Test Accuracy cao nhất 6 mô hình: `{lr_m['Accuracy']*100:.2f}%`**, train `{lr_m['Train Time (s)']:.2f}s`); `LinearSVM` đứng đầu `5-Fold CV` (`{svm_m['CV Macro-F1']:.4f}`), đạt `Test Macro-F1 = {svm_m['Macro-F1']:.4f}` (`Acc = {svm_m['Accuracy']*100:.2f}%`) chỉ trong **`{svm_m['Train Time (s)']:.2f}s`** (nhanh hơn XGBoost `~{xgb_m['Train Time (s)']/max(svm_m['Train Time (s)'], 0.01):.0f}x`).")
-    add_dash_item(doc, "Bước nhảy vọt của MLP, RandomForest & MultinomialNB sau nâng cấp Mức 1: ", f"`MLP` thuần `sklearn` (`Chi2-3k + AddChi2`) tăng lên `Test Macro-F1 = {mlp_m['Macro-F1']:.4f}` (hạng #4, `F1 Neu = {mlp_m['F1 (Neu)']:.4f}`); `RandomForest` (`Chi2-3k + Entropy`) đạt `{rf_m['Macro-F1']:.4f}` (`Acc = {rf_m['Accuracy']*100:.2f}%`); và `MultinomialNB` (`fit_prior=False`) đạt `{nb_m['Macro-F1']:.4f}` (tăng gấp đôi `F1 Neu` lên `{nb_m['F1 (Neu)']:.4f}`) trong `{nb_m['Train Time (s)']:.2f}s`.")
+    add_dash_item(doc, "Lựa chọn #2 (Ưu tiên tốc độ, độ gọn nhẹ & Accuracy đỉnh) — LogisticRegression (+AddChi2): ", f"Đứng đầu `5-Fold CV` (`{lr_m['CV Macro-F1']:.4f}`), đạt **Test Accuracy cao nhất 4 mô hình (`{lr_m['Accuracy']*100:.2f}%`)** và `Test Macro-F1 = {lr_m['Macro-F1']:.4f}` chỉ trong **`{lr_m['Train Time (s)']:.2f}s`** (nhanh hơn XGBoost `~{xgb_m['Train Time (s)']/max(lr_m['Train Time (s)'], 0.01):.0f}x`).")
+    add_dash_item(doc, "Bước nhảy vọt của MLP & RandomForest sau nâng cấp Mức 1: ", f"`MLP` thuần `sklearn` (`Chi2-3k + AddChi2`) tăng lên `Test Macro-F1 = {mlp_m['Macro-F1']:.4f}` (`Acc = {mlp_m['Accuracy']*100:.2f}%`, `F1 Neu = {mlp_m['F1 (Neu)']:.4f}`); `RandomForest` (`Chi2-3k + Entropy`) đạt `{rf_m['Macro-F1']:.4f}` (`Acc = {rf_m['Accuracy']*100:.2f}%`, `F1 Neu = {rf_m['F1 (Neu)']:.4f}`) chỉ trong `{rf_m['Train Time (s)']:.2f}s`.")
     if sv_ext:
-        add_dash_item(doc, "Đối chứng mở rộng Tổ hợp đa họ (SoftVote-3): ", f"Khi kết hợp xác suất mềm của 3 mô hình đã huấn luyện (`{sv_ext['weights']}`), điểm nhảy vọt lên **`Test Macro-F1 = {sv_ext['test']['macro_f1']:.4f}`**, **`Test Accuracy = {sv_ext['test']['accuracy']*100:.2f}%`** và **`Test F1 (Neu) = {sv_ext['test']['f1_neutral']:.4f}`** — vượt toàn bộ 6 mô hình đơn lẻ mà không cần huấn luyện lại.")
+        add_dash_item(doc, "Đối chứng mở rộng Tổ hợp đa họ (SoftVote-3): ", f"Khi kết hợp xác suất mềm của 3 mô hình khác họ (`{sv_ext['weights']}`), hệ thống đạt điểm cân bằng rất tốt giữa **`Test Macro-F1 = {sv_ext['test']['macro_f1']:.4f}`**, **`Test Accuracy = {sv_ext['test']['accuracy']*100:.2f}%`** và **`Test F1 (Neu) = {sv_ext['test']['f1_neutral']:.4f}`** (vượt LR/MLP/RF về Macro-F1 và vượt XGBoost về Accuracy mà không cần huấn luyện lại).")
 
     add_docx_figure(doc, _fig(f"cm_test_{top_slug}.png"), f"Hình 3.5: Ma trận nhầm lẫn tập Test của mô hình dẫn đầu {top_m['Model']}.", max_width_in=4.7)
 
@@ -484,12 +480,12 @@ def _build_ch4(doc: docx.Document, data: dict[str, Any]) -> None:
     add_heading_h2(doc, "4.1. Giao diện Web Demo Tương tác (Streamlit — 3 Phân hệ)")
     add_p(
         doc,
-        "Hệ thống thử nghiệm được xây dựng bằng `Streamlit` (`app/streamlit_app.py`), tự động nạp trọn bộ 6 mô hình đã huấn luyện từ `models/models_bundle.joblib` qua lớp `SentimentPredictor` (`src/predict.py`). Giao diện gồm 3 tab rõ ràng phục vụ trình diễn trực tiếp:",
+        "Hệ thống thử nghiệm được xây dựng bằng `Streamlit` (`app/streamlit_app.py`), tự động nạp trọn bộ 4 mô hình đã huấn luyện từ `models/models_bundle.joblib` qua lớp `SentimentPredictor` (`src/predict.py`). Giao diện gồm 3 tab rõ ràng phục vụ trình diễn trực tiếp:",
     )
-    add_dash_item(doc, "Tab 1 — Dự đoán & So sánh 6 Mô hình: ", "Cung cấp sẵn 4 nút câu mẫu (Khen, Chê, Trung tính, Câu ghép/Phủ định) và ô nhập tự do; hiển thị chuỗi sau tiền xử lý, nhãn dự đoán + xác suất 3 lớp, bảng từ khóa đóng góp lớn nhất và bảng so sánh đồng thời cả 6 mô hình.")
-    add_docx_figure(doc, _fig("web_tab1.png"), "Hình 4.1: Giao diện Tab 1 dự đoán 1 câu, giải thích từ khóa và đối chiếu 6 mô hình.", max_width_in=5.8)
+    add_dash_item(doc, "Tab 1 — Dự đoán & So sánh 4 Mô hình: ", "Cung cấp sẵn 4 nút câu mẫu (Khen, Chê, Trung tính, Câu ghép/Phủ định) và ô nhập tự do; hiển thị chuỗi sau tiền xử lý, nhãn dự đoán + xác suất 3 lớp, bảng từ khóa đóng góp lớn nhất và bảng so sánh đồng thời cả 4 mô hình.")
+    add_docx_figure(doc, _fig("web_tab1.png"), "Hình 4.1: Giao diện Tab 1 dự đoán 1 câu, giải thích từ khóa và đối chiếu 4 mô hình.", max_width_in=5.8)
 
-    add_dash_item(doc, "Tab 2 — Bảng Xếp hạng Thực nghiệm: ", "Đọc trực tiếp các file JSON trong `results/` để trình bày bảng tổng sắp `Macro-F1`, `Accuracy`, `F1 (Neutral)` và biểu đồ thời gian huấn luyện của 6 mô hình.")
+    add_dash_item(doc, "Tab 2 — Bảng Xếp hạng Thực nghiệm: ", "Đọc trực tiếp các file JSON trong `results/` để trình bày bảng tổng sắp `Macro-F1`, `Accuracy`, `F1 (Neutral)` và biểu đồ thời gian huấn luyện của 4 mô hình.")
     add_docx_figure(doc, _fig("web_tab2.png"), "Hình 4.2: Giao diện Tab 2 hiển thị bảng xếp hạng và biểu đồ đối sánh thực nghiệm.", max_width_in=5.8)
 
     add_dash_item(doc, "Tab 3 — Dự đoán Hàng loạt (CSV): ", "Cho phép tải lên file CSV chứa cột `sentence` (hỗ trợ `UTF-8`, `UTF-16`, `cp1258`), chạy suy luận hàng loạt bằng mô hình tùy chọn, vẽ biểu đồ phân bố và tải về file kết quả `uit_vsfc_predictions.csv`.")
@@ -505,7 +501,7 @@ def _build_ch4(doc: docx.Document, data: dict[str, Any]) -> None:
         "pip install -r requirements.txt\n\n"
         "# 2. Tải & tiền xử lý dữ liệu UIT-VSFC (tạo data/processed/*.parquet)\n"
         "python -m src.data_loader\n\n"
-        "# 3. Dự đoán nhanh qua dòng lệnh (CLI) cho cả 6 mô hình\n"
+        "# 3. Dự đoán nhanh qua dòng lệnh (CLI) cho cả 4 mô hình\n"
         'python -m src.predict --model all "Thầy giảng rất nhiệt tình nhưng phòng máy hơi nóng colonsad"\n\n'
         "# 4. Khởi chạy Web Demo Streamlit & Kiểm tra nhanh\n"
         "streamlit run app/streamlit_app.py\n"
@@ -525,10 +521,10 @@ def _build_ch5(doc: docx.Document, data: dict[str, Any]) -> None:
         "├── requirements.txt              # Danh sách gói thư viện Python sử dụng\n"
         "├── app/streamlit_app.py          # Giao diện Web Demo 3 Tab\n"
         "├── data/                         # external/ (từ điển), raw/, processed/ (parquet)\n"
-        "├── models/models_bundle.joblib   # Gói 6 Pipeline đã huấn luyện đồng nhất\n"
+        "├── models/models_bundle.joblib   # Gói 4 Pipeline đã huấn luyện đồng nhất\n"
         "├── notebooks/                    # 5 Notebooks thực nghiệm thử–sai (01 -> 05)\n"
         "├── reports/                      # Báo cáo .docx/.pdf, Slide .pptx, figures/\n"
-        "├── results/                      # Kết quả JSON chấm điểm 6 mô hình\n"
+        "├── results/                      # Kết quả JSON chấm điểm 4 mô hình\n"
         "├── scripts/                      # build_deliverables_l0.py & helpers\n"
         "├── src/                          # 6 module lõi (config..predict)\n"
         "└── tests/test_smoke.py           # Kiểm thử nhanh 4 kịch bản cốt lõi",
@@ -561,7 +557,7 @@ def _build_ch6(doc: docx.Document, data: dict[str, Any]) -> None:
             ["1. Accuracy cao giả tạo (*Accuracy Paradox*) & lệch lớp `Neutral`", "Lớp `Neutral` chỉ chiếm `4.01%` Train nhưng tăng lên `5.27%` Test; mô hình mặc định bỏ qua `Neutral` vẫn đạt ~`91%` Accuracy.", "Đổi thước đo chính sang `Macro-F1`; áp dụng `Class Weight` / trọng số `Dampened` giúp `Recall (Neutral)` trên `LogisticRegression` tăng từ `9.59%` lên `54.79%`."],
             ["2. Đảo ngược nghĩa câu khi dùng stopwords tải trên mạng", "Danh sách stopwords phổ thông xóa luôn `không`, `chưa`, `thiếu` — biến câu chê thành câu khen.", f"Kiểm chứng bằng Ablation 5-Fold CV trên Train (`CV5 Macro-F1` rớt từ `0.7254` xuống `0.6745`, đảo cực `{data['tv2']['flipped_count_broken_stopwords']}` câu OOF), tách riêng 2 nhánh giữ 100% từ phủ định."],
             ["3. Mất trắng luật `Neutral` và chạy chậm khi dùng `mlxtend.fpgrowth`", "Đặt `min_support=0.008, conf=0.65` loại sạch luật `Neutral`; còn hạ `min_support=0.0015` toàn cục làm `mlxtend` mất gần 5 phút.", "Viết nhánh `_mine_target_sentiment_fast` chạy `mlxtend.fpgrowth` trên tập con `458` câu `Neutral` rồi đối chiếu mẫu số toàn tập: giảm từ `289s` xuống **`0.24s`**, ra `12` luật `Neutral` Lift tới `23.56x`."],
-            ["4. `SMOTE` nhiễu, nhân kép trọng số SVM & mất tương thích `explain_keywords`", "`SMOTE` gây nhiễu trên 25,000 chiều thưa; bật đồng thời `class_weight='balanced'` + `sample_weight` gây nhân chồng trọng số SVM; `AdditiveChi2Sampler` mở rộng cột `3×` làm đọc sai lát cắt `coef_`.", "Dùng `Class Weight` / `AdditiveChi2Sampler(2)` + 1 tầng `sample_weight` làm dịu (`Val 0.7968`); vá `explain_keywords()` kiểm tra khớp số chiều để rơi sạch về Leave-One-Token-Out."],
+            ["4. `SMOTE` nhiễu & mất tương thích `explain_keywords`", "`SMOTE` gây nhiễu trên 25,000 chiều thưa; `AdditiveChi2Sampler` mở rộng cột `3×` làm đọc sai lát cắt `coef_` của `LogisticRegression`.", "Dùng `AdditiveChi2Sampler(2)` + tinh chỉnh lưới `(C, class_weight)` (`Val 0.7956`); vá `explain_keywords()` kiểm tra khớp số chiều để rơi sạch về Leave-One-Token-Out."],
             ["5. Cây đơn Overfit, `RF` mù nút trên 20k chiều & `StandardScaler` khuếch đại nhiễu SVD", "Cây `DecisionTree` sâu học vẹt (`Train 0.9980` vs `Val 0.6989`); `RF` trên 20k chiều thưa bị `sqrt` gặp toàn 0; `StandardScaler` phóng đại các chiều SVD đuôi ở `MLP`.", "Lọc `Chi2-3000 + Entropy` kéo `RF` lên `Test 0.7320` (`Acc 87.24%`); dùng `XGBoost lossguide + L2` (`Val 0.7960`); chuyển `MLP` sang `Chi2-3k + AddChi2(2)` đẩy `Test` lên `0.7353`."],
             ["6. Lỗi tách từ ghép trong LIME & bẫy `K-Means` Euclid trên văn bản", "LIME mặc định cắt đứt từ ghép nối `_`; `K-Means` Euclid bị nhiễu bởi độ dài câu khác nhau.", "Truyền `split_expression=r'\\s+'` cho LIME; thêm `Normalizer(l2)` thành **Spherical K-Means** đẩy `Sentiment Purity` từ `0.7157` lên **`0.7751`** (`+5.94` điểm %)."],
         ],
@@ -578,17 +574,16 @@ def _build_ch7(doc: docx.Document, data: dict[str, Any]) -> None:
     sv_ext = data["tv1"].get("soft_vote_extension")
     xgb = m_map["XGBoost"]
     lr = m_map["LogisticRegression"]
-    svm = m_map["LinearSVM"]
     mlp = m_map["MLP"]
 
     add_heading_h1(doc, "7. KHÁM PHÁ MỚI, HẠN CHẾ VÀ KẾT LUẬN", page_break_before=True)
 
     add_heading_h2(doc, "7.1. Những khám phá chính rút ra từ đồ án")
     add_dash_item(doc, "1. Tiền xử lý đúng ngôn ngữ & hình học Cosine tạo lợi ích vượt bậc: ", f"Giữ dấu câu trước khi tách từ `PyVi` và bảo toàn phủ định nâng `5-Fold CV Macro-F1` trên Train `+0.57` điểm % (thắng `5/5` folds, tránh đảo cực `{data['tv2']['flipped_count_broken_stopwords']}` câu OOF mà không rò rỉ Validation); chuẩn hóa `L2` thành **Spherical K-Means** đẩy `Sentiment Purity` từ `{km.get('euclidean_sentiment_purity', 0.7157):.4f}` lên **`{km['sentiment_purity']:.4f}`** (`+5.94` điểm %).")
-    add_dash_item(doc, "2. Phép ánh xạ nhân Chi-squared (`AdditiveChi2Sampler`) và tiên nghiệm Bayes: ", f"Chỉ đổi `fit_prior=False` nâng `MultinomialNB` thêm `+4.29` điểm % Test Macro-F1 (`{m_map['MultinomialNB']['Macro-F1']:.4f}`); còn `AdditiveChi2Sampler(steps=2)` giúp cả `LogisticRegression` (`{lr['Macro-F1']:.4f}`), `LinearSVM` (`{svm['Macro-F1']:.4f}`, `CV {svm['CV Macro-F1']:.4f}`) và `MLP` thuần `sklearn` (`{mlp['Macro-F1']:.4f}`) bứt phá đồng loạt.")
-    add_dash_item(doc, "3. Thiết kế đặc thù theo từng họ mô hình đều cho cải thiện thực chất (6/6 mô hình tăng trên Test): ", f"Lọc `SelectKBest(chi2, 3000) + Entropy` kéo `RandomForest` lên `{m_map['RandomForest']['Macro-F1']:.4f}` (`Acc {m_map['RandomForest']['Accuracy']*100:.2f}%`), còn `XGBoost` (`lossguide + L2`) giữ vững ngôi #1 với `{xgb['Macro-F1']:.4f}` (`F1 Neu = {xgb['F1 (Neu)']:.4f}`).")
+    add_dash_item(doc, "2. Phép ánh xạ nhân Chi-squared (`AdditiveChi2Sampler`) tạo bước nhảy lớn trên văn bản thưa: ", f"`AdditiveChi2Sampler(steps=2)` kết hợp tinh chỉnh lưới tham số giúp `LogisticRegression` đạt `Val {lr['Val Macro-F1']:.4f}`, `5-Fold CV {lr['CV Macro-F1']:.4f}`, `Test Acc {lr['Accuracy']*100:.2f}%` trong chỉ `{lr['Train Time (s)']:.2f}s`, đồng thời kéo `MLP` thuần `sklearn` lên `Test {mlp['Macro-F1']:.4f}`.")
+    add_dash_item(doc, "3. Thiết kế đặc thù theo từng họ mô hình đều cho cải thiện thực chất (4/4 mô hình tăng trên Test): ", f"Lọc `SelectKBest(chi2, 3000) + Entropy` kéo `RandomForest` lên `{m_map['RandomForest']['Macro-F1']:.4f}` (`Acc {m_map['RandomForest']['Accuracy']*100:.2f}%`), còn `XGBoost` (`lossguide + L2`) giữ vững ngôi #1 với `{xgb['Macro-F1']:.4f}` (`F1 Neu = {xgb['F1 (Neu)']:.4f}`).")
     sv_note = f" Ngoài ra, ghép mềm `SoftVote-3` nâng `Test Macro-F1` lên **`{sv_ext['test']['macro_f1']:.4f}`** (`Test Acc = {sv_ext['test']['accuracy']*100:.2f}%`)." if sv_ext else ""
-    add_dash_item(doc, "4. Lựa chọn mô hình linh hoạt theo mục tiêu triển khai: ", f"`XGBoost` thắng về `Test Macro-F1` (`{xgb['Macro-F1']:.4f}`) và lớp hiếm `Neutral` (`{xgb['F1 (Neu)']:.4f}`); `LogisticRegression` đỉnh `Test Accuracy` (`{lr['Accuracy']*100:.2f}%`); `LinearSVM` tối ưu tốc độ (`{svm['Train Time (s)']:.2f}s`, `CV {svm['CV Macro-F1']:.4f}`).{sv_note}")
+    add_dash_item(doc, "4. Lựa chọn mô hình linh hoạt theo mục tiêu triển khai: ", f"`XGBoost` thắng về `Test Macro-F1` (`{xgb['Macro-F1']:.4f}`) và lớp hiếm `Neutral` (`{xgb['F1 (Neu)']:.4f}`); `LogisticRegression` đỉnh `Test Accuracy` (`{lr['Accuracy']*100:.2f}%`), đỉnh `5-Fold CV` (`{lr['CV Macro-F1']:.4f}`) và nhanh nhất (`{lr['Train Time (s)']:.2f}s`).{sv_note}")
 
     add_heading_h2(doc, "7.2. Hạn chế và Hướng phát triển")
     add_dash_item(doc, "Hạn chế dữ liệu: ", f"Lớp `Neutral` quá ít ở Train (`4.01%`) và câu siêu ngắn `1–5` từ (tỷ lệ lỗi `{ea['by_length_bucket'][0]['error_rate_pct']}%`) thiếu ngữ cảnh rõ ràng; trong `{ea['total_errors']}` lỗi Test có `{ea['neutral_boundary_share_pct']}%` dính tới ranh giới `Neutral`.")
@@ -598,7 +593,7 @@ def _build_ch7(doc: docx.Document, data: dict[str, Any]) -> None:
     add_heading_h2(doc, "7.3. Kết luận")
     add_p(
         doc,
-        f"Nhóm đã hoàn thành trọn vẹn đồ án IT3190 từ bước tự khám phá dữ liệu thô, thử–sai tiền xử lý 2 nhánh, khai phá luật `FP-Growth` (`mlxtend` kèm `Conviction/Kulczynski/IR`) và phân cụm **Spherical K-Means / t-SNE (Cosine)**, đến đối sánh và tối ưu Mức 1 đồng loạt cả 6 mô hình thuộc hệ sinh thái `scikit-learn` & `XGBoost` và đóng gói Web Demo Streamlit 3 tab. Kết quả thực nghiệm minh bạch khẳng định `XGBoost` dẫn đầu về `Test Macro-F1` (`{xgb['Macro-F1']:.4f}`, `F1 Neu = {xgb['F1 (Neu)']:.4f}`), `LogisticRegression` dẫn đầu `Test Accuracy` (`{lr['Accuracy']*100:.2f}%`), và `LinearSVM` là lựa chọn tối ưu tốc độ (`{svm['Train Time (s)']:.2f}s`, đỉnh `5-Fold CV = {svm['CV Macro-F1']:.4f}`).",
+        f"Nhóm đã hoàn thành trọn vẹn đồ án IT3190 từ bước tự khám phá dữ liệu thô, thử–sai tiền xử lý 2 nhánh, khai phá luật `FP-Growth` (`mlxtend` kèm `Conviction/Kulczynski/IR`) và phân cụm **Spherical K-Means / t-SNE (Cosine)**, đến đối sánh và tối ưu Mức 1 đồng loạt cả 4 mô hình đại diện 4 họ thuật toán (`LogisticRegression`, `RandomForest`, `XGBoost`, `MLP`) và đóng gói Web Demo Streamlit 3 tab. Kết quả thực nghiệm minh bạch khẳng định `XGBoost` dẫn đầu về `Test Macro-F1` (`{xgb['Macro-F1']:.4f}`, `F1 Neu = {xgb['F1 (Neu)']:.4f}`), còn `LogisticRegression` dẫn đầu `Test Accuracy` (`{lr['Accuracy']*100:.2f}%`), `5-Fold CV` (`{lr['CV Macro-F1']:.4f}`) và tốc độ huấn luyện (`{lr['Train Time (s)']:.2f}s`).",
     )
 
     add_heading_h1(doc, "TÀI LIỆU THAM KHẢO", page_break_before=True)
@@ -638,7 +633,7 @@ def build_docx_and_pdf(data: dict[str, Any]) -> None:
         (1, "3. KẾT QUẢ THỰC NGHIỆM VÀ ĐÁNH GIÁ HIỆU NĂNG", "11"),
         (2, "3.1. Kết quả Khai phá Luật kết hợp và Phân cụm", "11"),
         (2, "3.2. Kết quả thử nghiệm nhánh Cây và Mạng Nơ-ron MLP", "12"),
-        (2, "3.3. Bảng Tổng sắp 6 Mô hình và Ma trận Quyết định Chọn Mô hình", "13"),
+        (2, "3.3. Bảng Tổng sắp 4 Mô hình và Ma trận Quyết định Chọn Mô hình", "13"),
         (2, "3.4. Giải thích Dự đoán (LIME) và Phân tích Lỗi Tập Test", "14"),
         (1, "4. CHỨC NĂNG CHÍNH CỦA HỆ THỐNG VÀ HƯỚNG DẪN SỬ DỤNG", "16"),
         (2, "4.1. Giao diện Web Demo Tương tác (Streamlit — 3 Phân hệ)", "16"),
@@ -706,15 +701,15 @@ def build_markdown_report(data: dict[str, Any]) -> None:
         "## 2. Bộ dữ liệu, Tiền xử lý và Quyết định Lựa chọn Mô hình",
         f"- **EDA:** `Facility` có `{ds['facility_negative_pct']}%` Negative, `Others` gom `{ds['others_neutral_pct']}%` Neutral (`chi2={ds['chi2_topic_sentiment']}`, `Cramer's V={ds['cramers_v']}`).",
         f"- **Tiền xử lý 2 nhánh (5-Fold CV khép kín trên Train, không rò rỉ Val/Test):** Tách từ `PyVi` + giữ phủ định (`text_for_ml`) nâng `CV5 Macro-F1` từ `0.7197 ± 0.0072 → 0.7254 ± 0.0105` (thắng `5/5` folds); xóa nhầm từ phủ định làm rớt xuống `0.6745 ± 0.0066` và đảo cực `{data['tv2']['flipped_count_broken_stopwords']}` câu OOF trên Train.",
-        "- **Quyết định kỹ thuật chính (Nâng cấp Mức 1):** Dùng `Macro-F1` chống *Accuracy Paradox*; chọn `TF-IDF (1,2)` + `Class Weight`; bật `fit_prior=False` cho `MultinomialNB`; dùng ánh xạ nhân cộng tính `AdditiveChi2Sampler(steps=2)` cho `LogisticRegression`, `LinearSVM` (Platt Scaling + `sqrt(balanced)`) và `MLP` thuần `sklearn` (`Chi2-3k`); dùng `Chi2-3k + Entropy + max_features=0.05` cho `RandomForest` và `lossguide + L2 + Dampened sqrt` cho `XGBoost`.",
+        "- **Quyết định kỹ thuật chính (Nâng cấp Mức 1):** Dùng `Macro-F1` chống *Accuracy Paradox*; chọn `TF-IDF (1,2)` + `Class Weight`; dùng ánh xạ nhân cộng tính `AdditiveChi2Sampler(steps=2)` + lưới `(C, class_weight)` cho `LogisticRegression` và `MLP` thuần `sklearn` (`Chi2-3k`); dùng `Chi2-3k + Entropy + max_features=0.05` cho `RandomForest` và `lossguide + L2 + Dampened sqrt` cho `XGBoost`.",
         "",
-        "## 3. Kết quả Thực nghiệm và Đánh giá Hiệu năng (6 Mô hình — Test 3,166 câu)",
+        "## 3. Kết quả Thực nghiệm và Đánh giá Hiệu năng (4 Mô hình — Test 3,166 câu)",
         f"- **Khai phá dữ liệu (`mlxtend`):** `{tv3['global_rules_count']}` luật chung + `{tv3['neutral_rare_rules_count']}` luật hiếm `Neutral` (Lift tới `{tv3['top_neutral_rules'][0]['lift']:.2f}x`, Conf `{tv3['top_neutral_rules'][0]['confidence']*100:.2f}%`, `Conv={tv3['top_neutral_rules'][0]['conviction']:.2f}`, `Kulc={tv3['top_neutral_rules'][0]['kulczynski']:.3f}`). Phân cụm **Spherical K-Means (`K=4`, L2/Cosine)** nâng `Sentiment Purity` từ `{tv3['kmeans_k4'].get('euclidean_sentiment_purity', 0.7157):.4f}` lên **`{tv3['kmeans_k4']['sentiment_purity']:.4f}`**.",
         "",
         "| Hạng | Mô hình | Val Macro-F1 | 5-Fold CV | Test Macro-F1 | Test Accuracy | Test F1 (Neu) | Train (s) |",
         "| :---: | :--- | ---: | :---: | ---: | ---: | ---: | ---: |",
     ]
-    for idx, r in enumerate(tv1["leaderboard_6models"], start=1):
+    for idx, r in enumerate(tv1["leaderboard_4models"], start=1):
         lines.append(
             f"| #{idx} | `{r['Model']}` | {r['Val Macro-F1']:.4f} | {r['CV Macro-F1']:.4f} ± {r['CV Std']:.4f} | **{r['Macro-F1']:.4f}** | {r['Accuracy']*100:.2f}% | {r['F1 (Neu)']:.4f} | {r['Train Time (s)']:.2f} |"
         )
@@ -727,22 +722,22 @@ def build_markdown_report(data: dict[str, Any]) -> None:
     )
     lines.extend([
         "",
-        f"- **Quyết định chọn mô hình:** **`XGBoost`** (#1 `Test Macro-F1 = {m_map['XGBoost']['Macro-F1']:.4f}`, đỉnh `F1 Neu = {m_map['XGBoost']['F1 (Neu)']:.4f}`) khi ưu tiên độ chính xác toàn diện; **`LogisticRegression`** (#2 `Test Macro-F1 = {m_map['LogisticRegression']['Macro-F1']:.4f}`, đỉnh `Test Acc = {m_map['LogisticRegression']['Accuracy']*100:.2f}%`) và **`LinearSVM`** (#3 `Test Macro-F1 = {m_map['LinearSVM']['Macro-F1']:.4f}`, đỉnh `5-Fold CV = {m_map['LinearSVM']['CV Macro-F1']:.4f}`, train `{m_map['LinearSVM']['Train Time (s)']:.2f}s`) khi ưu tiên triển khai nhanh/nhẹ.",
+        f"- **Quyết định chọn mô hình:** **`XGBoost`** (#1 `Test Macro-F1 = {m_map['XGBoost']['Macro-F1']:.4f}`, đỉnh `F1 Neu = {m_map['XGBoost']['F1 (Neu)']:.4f}`) khi ưu tiên độ chính xác toàn diện; **`LogisticRegression`** (`Test Macro-F1 = {m_map['LogisticRegression']['Macro-F1']:.4f}`, đỉnh `Test Acc = {m_map['LogisticRegression']['Accuracy']*100:.2f}%`, đỉnh `5-Fold CV = {m_map['LogisticRegression']['CV Macro-F1']:.4f}`, train `{m_map['LogisticRegression']['Train Time (s)']:.2f}s`) khi ưu tiên triển khai nhanh/nhẹ.",
         *( [sv_line] if sv_line else [] ),
         f"- **Phân tích lỗi (`{ea['model']}`):** `{ea['total_errors']}` lỗi (`{ea['error_rate_pct']}%`), trong đó `{ea['neutral_boundary_share_pct']}%` dính ranh giới `Neutral`; câu `1–5` từ có tỷ lệ lỗi cao nhất (`{ea['by_length_bucket'][0]['error_rate_pct']}%`).",
         "",
         "## 4. Chức năng Hệ thống (Web Demo 3 Tab & CLI)",
-        "- `app/streamlit_app.py`: Tab 1 (Dự đoán câu đơn + giải thích từ khóa + đối chiếu 6 mô hình), Tab 2 (Bảng xếp hạng JSON), Tab 3 (Dự đoán lô CSV).",
+        "- `app/streamlit_app.py`: Tab 1 (Dự đoán câu đơn + giải thích từ khóa + đối chiếu 4 mô hình), Tab 2 (Bảng xếp hạng JSON), Tab 3 (Dự đoán lô CSV).",
         "- `src/predict.py`: CLI `python -m src.predict --model all \"...\"`.",
         "",
         "## 5. Cấu trúc Mã nguồn (6 Module `src/` + 5 Notebooks + `readme.txt`)",
         "- `src/`: `config.py`, `data_loader.py`, `preprocess.py`, `mining.py` (`mlxtend`), `evaluate.py`, `predict.py` (lớp `SentimentPredictor`).",
         "",
         "## 6. Khó khăn Gặp phải & Cách Giải quyết",
-        "- Giải quyết 6 vấn đề thật: Accuracy Paradox, xóa nhầm phủ định, mất luật `Neutral` và tối ưu `mlxtend.fpgrowth` (`289s → 0.24s`), `SMOTE` nhiễu & nhân kép trọng số SVM + vá `explain_keywords()`, Overfitting cây đơn + mù nút RF trên 20k chiều + `StandardScaler` khuếch đại nhiễu SVD ở MLP, lỗi tách từ ghép LIME & `K-Means` Euclid.",
+        "- Giải quyết 6 vấn đề thật: Accuracy Paradox, xóa nhầm phủ định, mất luật `Neutral` và tối ưu `mlxtend.fpgrowth` (`289s → 0.24s`), `SMOTE` nhiễu & vá `explain_keywords()`, Overfitting cây đơn + mù nút RF trên 20k chiều + `StandardScaler` khuếch đại nhiễu SVD ở MLP, lỗi tách từ ghép LIME & `K-Means` Euclid.",
         "",
         "## 7. Khám phá Mới, Hạn chế & Kết luận",
-        f"- Cả 6/6 mô hình có giám sát và `Spherical K-Means` đều cải thiện rõ trên Test sau nâng cấp Mức 1 bám sát giáo trình IT3190; `XGBoost` (`{m_map['XGBoost']['Macro-F1']:.4f}`), `LogisticRegression` (`{m_map['LogisticRegression']['Macro-F1']:.4f}`) và `LinearSVM` (`{m_map['LinearSVM']['Macro-F1']:.4f}`, `{m_map['LinearSVM']['Train Time (s)']:.2f}s`) là các lựa chọn tối ưu theo từng mục tiêu.",
+        f"- Cả 4/4 mô hình có giám sát và `Spherical K-Means` đều cải thiện rõ trên Test sau nâng cấp Mức 1 bám sát giáo trình IT3190; `XGBoost` (`{m_map['XGBoost']['Macro-F1']:.4f}`) và `LogisticRegression` (`{m_map['LogisticRegression']['Macro-F1']:.4f}`, Acc `{m_map['LogisticRegression']['Accuracy']*100:.2f}%`, `{m_map['LogisticRegression']['Train Time (s)']:.2f}s`) là các lựa chọn tối ưu theo từng mục tiêu.",
     ])
     MD_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Đã tạo Markdown: {MD_PATH}")
@@ -932,14 +927,14 @@ def build_slides(data: dict[str, Any]) -> None:
     mtf.word_wrap = True
     mp0 = mtf.paragraphs[0]
     mp0.space_after = PptPt(6)
-    _ppt_run(mp0, "Giảng viên hướng dẫn: [Họ và tên Giảng viên hướng dẫn]", size_pt=14, bold=True, color=PptRGB(0xFD, 0xE6, 0x8A))
+    _ppt_run(mp0, "Giảng viên hướng dẫn: Nguyễn Thị Kim Anh", size_pt=14, bold=True, color=PptRGB(0xFD, 0xE6, 0x8A))
 
     members = [
-        "TV1 (Nhóm trưởng): [Họ tên TV1] — [MSSV] (MLP, Tổng sắp 6 mô hình, LIME, Web)",
-        "TV2: [Họ tên TV2] — [MSSV] (EDA, Neutral Shift, Tiền xử lý 2 nhánh & Ablation)",
-        "TV3: [Họ tên TV3] — [MSSV] (FP-Growth mlxtend, Khai phá Neutral, K-Means & t-SNE)",
-        "TV4: [Họ tên TV4] — [MSSV] (TF-IDF, Class Weight vs SMOTE, NB, LR, LinearSVM)",
-        "TV5: [Họ tên TV5] — [MSSV] (DecisionTree Overfit, RandomForest vs XGBoost)",
+        "TV1 (Nhóm trưởng): Lê Viết Khang — 202416235 (MLP, Tổng sắp 4 mô hình, LIME, Web)",
+        "TV2: Lê Anh Quân — 202416325 (EDA, Neutral Shift, Tiền xử lý 2 nhánh & Ablation)",
+        "TV3: Nguyễn Văn Sơn — 202416339 (FP-Growth mlxtend, Khai phá Neutral, K-Means & t-SNE)",
+        "TV4: Hoàng Nhân Phúc — 202416315 (TF-IDF, Class Weight vs SMOTE, LogisticRegression)",
+        "TV5: Phạm Ngọc Thành — 202416354 (DecisionTree Overfit, RandomForest vs XGBoost)",
     ]
     for m in members:
         mp = mtf.add_paragraph()
@@ -1100,17 +1095,15 @@ def build_slides(data: dict[str, Any]) -> None:
     # SLIDE 7: QUYẾT ĐỊNH CHỌN PHƯƠNG PHÁP & MINH BẠCH THƯ VIỆN (TV4 - 1.3p)
     # ------------------------------------------------------------------
     s7 = prs.slides.add_slide(blank)
-    _add_slide_header(s7, "Quyết định Lựa chọn 6 Mô hình & Minh bạch Thư viện (Slide 9 L0)", "TV4 • 1.3 phút", 7)
+    _add_slide_header(s7, "Quyết định Lựa chọn 4 Mô hình & Minh bạch Thư viện (Slide 9 L0)", "TV4 • 1.3 phút", 7)
     _add_ppt_table(
         s7,
         ["Lộ trình Mô hình", "Vai trò & Nâng cấp Mức 1 (Bám sát IT3190)", "Thư viện / Công cụ Sử dụng lại"],
         [
-            ["1. MultinomialNB", f"Baseline xác suất cực nhanh ({m_map['MultinomialNB']['Train Time (s)']:.2f}s); bật fit_prior=False cứu lớp hiếm Neutral.", "scikit-learn (MultinomialNB)"],
-            ["2. LogisticRegression", "Softmax + ánh xạ nhân cộng tính AdditiveChi2Sampler(2) + class_weight làm dịu 4.5x.", "scikit-learn (LogisticRegression, AdditiveChi2Sampler)"],
-            ["3. LinearSVM (Calibrated)", "Đối chứng Kernel (Linear/RBF/Poly/Sigmoid); tối ưu AddChi2(2) + Platt Scaling sqrt.", "scikit-learn (LinearSVC, SVC, CalibratedClassifierCV)"],
-            ["4. RandomForest", "Bagging khắc phục Overfit cây đơn; lọc Chi2-3000 + Entropy + max_features=0.05.", "scikit-learn (DecisionTree, SelectKBest, RF)"],
-            ["5. XGBoost", "Boosting bậc hai với grow_policy='lossguide' (leaves=31) + L2 + Dampened sqrt.", "xgboost (XGBClassifier)"],
-            ["6. MLPClassifier", "Mạng nơ-ron thuần sklearn: Chi2(3000) + AddChi2(2) + MLP(64, alpha=0.5, sw^.5).", "scikit-learn (MLPClassifier, SelectKBest)"],
+            ["1. LogisticRegression", "Softmax + ánh xạ nhân cộng tính AdditiveChi2Sampler(2) + tinh chỉnh lưới (C=1.0, w_Neu=3.5x).", "scikit-learn (LogisticRegression, AdditiveChi2Sampler)"],
+            ["2. RandomForest", "Bagging khắc phục Overfit cây đơn; lọc Chi2-3000 + Entropy + max_features=0.05 + cw=3.5x.", "scikit-learn (DecisionTree, SelectKBest, RF)"],
+            ["3. XGBoost", "Boosting bậc hai với grow_policy='lossguide' (leaves=31) + L2 + Dampened sqrt.", "xgboost (XGBClassifier)"],
+            ["4. MLPClassifier", "Mạng nơ-ron thuần sklearn: Chi2(3000) + AddChi2(2) + MLP(64, alpha=0.5, sw^.5).", "scikit-learn (MLPClassifier, SelectKBest)"],
         ],
         0.45, 1.15, 12.43, 3.95,
         font_pt=11.5,
@@ -1126,7 +1119,7 @@ def build_slides(data: dict[str, Any]) -> None:
         fill_rgb=C_WHITE,
         font_pt=12.5,
     )
-    _set_notes(s7, "[TV4 — 1.3 phút] Slide 7 tóm tắt lộ trình quyết định chọn 6 mô hình theo độ phức tạp tăng dần, không dàn trải thuật toán sách giáo khoa mà tập trung lý do chuyển từng bước. Đồng thời, tuân thủ Slide 9 L0, nhóm công bố minh bạch toàn bộ các thư viện sẵn có đã sử dụng: scikit-learn, xgboost, mlxtend, imbalanced-learn, pyvi, lime và streamlit.")
+    _set_notes(s7, "[TV4 — 1.3 phút] Slide 7 tóm tắt lộ trình quyết định chọn 4 mô hình đại diện 4 họ thuật toán theo độ phức tạp tăng dần, không dàn trải thuật toán sách giáo khoa mà tập trung lý do chuyển từng bước. Đồng thời, tuân thủ Slide 9 L0, nhóm công bố minh bạch toàn bộ các thư viện sẵn có đã sử dụng: scikit-learn, xgboost, mlxtend, imbalanced-learn, pyvi, lime và streamlit.")
 
     # ------------------------------------------------------------------
     # SLIDE 8: TF-IDF, CHỐNG LỆCH NHÃN & NHÓM TUYẾN TÍNH (TV4 - 1.2p)
@@ -1147,17 +1140,16 @@ def build_slides(data: dict[str, Any]) -> None:
     )
     _add_card(
         s8, 6.65, 4.05, 6.23, 2.80,
-        "Kết quả 3 Mô hình Tuyến tính (Nâng cấp Mức 1 — Test)",
+        "Tinh chỉnh Sâu LogisticRegression (+AddChi2)",
         [
-            ("MultinomialNB (fit_prior=False):", f"Macro-F1={m_map['MultinomialNB']['Macro-F1']:.4f} (+4.29% vs gốc), F1(Neu)={m_map['MultinomialNB']['F1 (Neu)']:.4f} ({m_map['MultinomialNB']['Train Time (s)']:.2f}s)."),
-            ("LogisticRegression (+AddChi2):", f"Macro-F1={m_map['LogisticRegression']['Macro-F1']:.4f} (#2), Test Acc đỉnh {m_map['LogisticRegression']['Accuracy']*100:.2f}%."),
-            ("LinearSVM (+AddChi2+Platt):", f"Macro-F1={m_map['LinearSVM']['Macro-F1']:.4f}, 5-Fold CV đỉnh {m_map['LinearSVM']['CV Macro-F1']:.4f} ({m_map['LinearSVM']['Train Time (s)']:.2f}s)."),
+            ("Ánh xạ AddChi2(steps=2):", "Nâng Val Macro-F1 từ 0.7675 (TF-IDF gốc) lên 0.7829; lưới (C=1.0, w_Neu=3.5x) đạt đỉnh Val 0.7956!"),
+            ("Kết quả Test (3,166 câu):", f"Macro-F1={m_map['LogisticRegression']['Macro-F1']:.4f}, 5-Fold CV đỉnh {m_map['LogisticRegression']['CV Macro-F1']:.4f}, Test Acc đỉnh {m_map['LogisticRegression']['Accuracy']*100:.2f}% ({m_map['LogisticRegression']['Train Time (s)']:.2f}s)."),
         ],
         accent=C_TEAL,
         fill_rgb=C_SOFT_TEAL,
         font_pt=12.5,
     )
-    _set_notes(s8, f"[TV4 — 1.2 phút] Thử nghiệm cho thấy TF-IDF (1,2) thắng BoW và Class Weight vượt SMOTE. Sau nâng cấp Mức 1: tắt tiên nghiệm lệch giúp MultinomialNB tăng vọt lên {m_map['MultinomialNB']['Macro-F1']:.4f}; còn ánh xạ nhân cộng tính AdditiveChi2Sampler(2) đưa LogisticRegression lên Test Macro-F1 {m_map['LogisticRegression']['Macro-F1']:.4f} (Accuracy đỉnh {m_map['LogisticRegression']['Accuracy']*100:.2f}%) và LinearSVM lên {m_map['LinearSVM']['Macro-F1']:.4f} (CV cao nhất {m_map['LinearSVM']['CV Macro-F1']:.4f}) chỉ trong {m_map['LinearSVM']['Train Time (s)']:.2f} giây.")
+    _set_notes(s8, f"[TV4 — 1.2 phút] Thử nghiệm cho thấy TF-IDF (1,2) thắng BoW và Class Weight vượt SMOTE. Với LogisticRegression, ánh xạ nhân cộng tính AdditiveChi2Sampler(2) kết hợp tinh chỉnh lưới (C=1.0, w_Neu=3.5x) đạt đỉnh Val 0.7956, 5-Fold CV cao nhất 4 mô hình ({m_map['LogisticRegression']['CV Macro-F1']:.4f}) và Test Accuracy đỉnh {m_map['LogisticRegression']['Accuracy']*100:.2f}% chỉ trong {m_map['LogisticRegression']['Train Time (s)']:.2f} giây.")
 
     # ------------------------------------------------------------------
     # SLIDE 9: TỪ CÂY ĐƠN OVERFIT ĐẾN RANDOM FOREST VS XGBOOST (TV5 - 1.3p)
@@ -1191,16 +1183,16 @@ def build_slides(data: dict[str, Any]) -> None:
     _set_notes(s9, f"[TV5 — 1.3 phút] Cây đơn Decision Tree bị Overfit tới +0.2991 và TF-IDF thưa tốt hơn hẳn Word2Vec trên mô hình cây. Ở nhánh Ensemble nâng cấp Mức 1: lọc Chi2-3000 kết hợp Entropy giúp RandomForest nhảy vọt lên Test Macro-F1 {m_map['RandomForest']['Macro-F1']:.4f} (Accuracy {m_map['RandomForest']['Accuracy']*100:.2f}%); còn XGBoost dùng trọng số làm dịu căn bậc hai kết hợp grow_policy='lossguide' và điều chuẩn L2 dẫn đầu hạng #1 toàn dự án với Test Macro-F1 {m_map['XGBoost']['Macro-F1']:.4f} và F1 Neutral {m_map['XGBoost']['F1 (Neu)']:.4f}.")
 
     # ------------------------------------------------------------------
-    # SLIDE 10: SKLEARN MLP & BẢNG TỔNG SẮP 6 MÔ HÌNH (TV1 - 1.2p)
+    # SLIDE 10: SKLEARN MLP & BẢNG TỔNG SẮP 4 MÔ HÌNH (TV1 - 1.2p)
     # ------------------------------------------------------------------
     s10 = prs.slides.add_slide(blank)
-    _add_slide_header(s10, "Mạng Nơ-ron MLP (scikit-learn) & Bảng Tổng sắp 6 Mô hình", "TV1 • 1.2 phút", 10)
+    _add_slide_header(s10, "Mạng Nơ-ron MLP (scikit-learn) & Bảng Tổng sắp 4 Mô hình", "TV1 • 1.2 phút", 10)
     _add_picture_fit(s10, _fig("mlp_ablation.png"), 0.45, 1.15, 5.75, 2.65)
-    _add_picture_fit(s10, _fig("master_leaderboard_6models.png"), 6.35, 1.15, 6.53, 2.65)
+    _add_picture_fit(s10, _fig("master_leaderboard_4models.png"), 6.35, 1.15, 6.53, 2.65)
 
     ppt_lb_rows = [
         [f"#{i}", r["Model"], f"{r['Val Macro-F1']:.4f}", f"{r['CV Macro-F1']:.4f}±{r['CV Std']:.3f}", f"{r['Macro-F1']:.4f}", f"{r['Accuracy']*100:.2f}%", f"{r['F1 (Neu)']:.4f}", f"{r['Train Time (s)']:.2f}s"]
-        for i, r in enumerate(tv1["leaderboard_6models"], 1)
+        for i, r in enumerate(tv1["leaderboard_4models"], 1)
     ]
     _add_ppt_table(
         s10,
@@ -1210,7 +1202,7 @@ def build_slides(data: dict[str, Any]) -> None:
         font_pt=11.0,
         highlight_row=0,
     )
-    _set_notes(s10, f"[TV1 — 1.2 phút] Ở nhánh mạng nơ-ron, chuyển từ nén SVD+StandardScaler sang Chi2(3000)+AddChi2(2) thuần scikit-learn với sample_weight căn bậc hai giúp MLP nhảy vọt từ Val 0.6838 lên {m_map['MLP']['Val Macro-F1']:.4f} và đạt Test Macro-F1 {m_map['MLP']['Macro-F1']:.4f} (hạng #4). Nhìn bảng tổng sắp Test, toàn bộ 6/6 mô hình đều tăng điểm: XGBoost dẫn đầu {m_map['XGBoost']['Macro-F1']:.4f}, LogisticRegression hạng 2 ({m_map['LogisticRegression']['Macro-F1']:.4f}, Acc đỉnh {m_map['LogisticRegression']['Accuracy']*100:.2f}%), LinearSVM hạng 3 ({m_map['LinearSVM']['Macro-F1']:.4f}, train {m_map['LinearSVM']['Train Time (s)']:.2f}s).")
+    _set_notes(s10, f"[TV1 — 1.2 phút] Ở nhánh mạng nơ-ron, chuyển từ nén SVD+StandardScaler sang Chi2(3000)+AddChi2(2) thuần scikit-learn với sample_weight căn bậc hai giúp MLP nhảy vọt từ Val 0.6838 lên {m_map['MLP']['Val Macro-F1']:.4f} và đạt Test Macro-F1 {m_map['MLP']['Macro-F1']:.4f}. Nhìn bảng tổng sắp 4 mô hình trên Test, cả 4/4 mô hình đều tăng điểm: XGBoost dẫn đầu {m_map['XGBoost']['Macro-F1']:.4f}, LogisticRegression đạt {m_map['LogisticRegression']['Macro-F1']:.4f} (Acc đỉnh {m_map['LogisticRegression']['Accuracy']*100:.2f}%, train {m_map['LogisticRegression']['Train Time (s)']:.2f}s).")
 
     # ------------------------------------------------------------------
     # SLIDE 11: QUYẾT ĐỊNH CHỌN MÔ HÌNH CUỐI, LIME & PHÂN TÍCH LỖI (TV1 - 1.2p)
@@ -1228,7 +1220,7 @@ def build_slides(data: dict[str, Any]) -> None:
         "Ma trận Quyết định Chọn Mô hình (Trade-off)",
         [
             ("Chọn XGBoost (#1):", f"Chất lượng & lớp hiếm Neutral tốt nhất (Test {m_map['XGBoost']['Macro-F1']:.4f}, Neu {m_map['XGBoost']['F1 (Neu)']:.4f})."),
-            ("Chọn LR (#2) / LinearSVM (#3):", f"Nhẹ, nhanh (SVM {m_map['LinearSVM']['Train Time (s)']:.2f}s, CV {m_map['LinearSVM']['CV Macro-F1']:.4f}; LR Acc {m_map['LogisticRegression']['Accuracy']*100:.2f}%)." + (f" SoftVote-3: {sv_ext['test']['macro_f1']:.4f}!" if sv_ext else "")),
+            ("Chọn LogisticRegression (#2):", f"Nhẹ, nhanh nhất ({m_map['LogisticRegression']['Train Time (s)']:.2f}s, CV đỉnh {m_map['LogisticRegression']['CV Macro-F1']:.4f}, Acc đỉnh {m_map['LogisticRegression']['Accuracy']*100:.2f}%)." + (f" SoftVote-3: {sv_ext['test']['macro_f1']:.4f}!" if sv_ext else "")),
         ],
         accent=C_NAVY,
         fill_rgb=C_SOFT_BLUE,
@@ -1244,7 +1236,7 @@ def build_slides(data: dict[str, Any]) -> None:
         accent=C_RED_SOICT,
         font_pt=12.5,
     )
-    _set_notes(s11, f"[TV1 — 1.2 phút] Slide 11 chốt lựa chọn triển khai theo mục tiêu: XGBoost dẫn đầu Macro-F1 và lớp hiếm Neutral ({m_map['XGBoost']['Macro-F1']:.4f}); LogisticRegression đỉnh Accuracy ({m_map['LogisticRegression']['Accuracy']*100:.2f}%); LinearSVM siêu nhanh ({m_map['LinearSVM']['Train Time (s)']:.2f}s); và nếu ghép mềm SoftVote-3 đạt tới {sv_ext['test']['macro_f1']:.4f} (Acc {sv_ext['test']['accuracy']*100:.2f}%). Qua LIME và phân tích {ea['total_errors']} lỗi Test, một nửa số lỗi nằm ở ranh giới Neutral và câu siêu ngắn 1–5 từ có tỷ lệ sai cao nhất ({ea['by_length_bucket'][0]['error_rate_pct']}%).")
+    _set_notes(s11, f"[TV1 — 1.2 phút] Slide 11 chốt lựa chọn triển khai theo mục tiêu: XGBoost dẫn đầu Macro-F1 và lớp hiếm Neutral ({m_map['XGBoost']['Macro-F1']:.4f}); LogisticRegression đỉnh Accuracy ({m_map['LogisticRegression']['Accuracy']*100:.2f}%) và nhanh nhất ({m_map['LogisticRegression']['Train Time (s)']:.2f}s); nếu ghép mềm SoftVote-3 đạt tới {sv_ext['test']['macro_f1']:.4f} (Acc {sv_ext['test']['accuracy']*100:.2f}%). Qua LIME và phân tích {ea['total_errors']} lỗi Test, một nửa số lỗi nằm ở ranh giới Neutral và câu siêu ngắn 1–5 từ có tỷ lệ sai cao nhất ({ea['by_length_bucket'][0]['error_rate_pct']}%).")
 
     # ------------------------------------------------------------------
     # SLIDE 12: HỆ THỐNG WEB DEMO & CẤU TRÚC MÃ NGUỒN (TV5 / TV1 - 2.0p)
@@ -1257,14 +1249,14 @@ def build_slides(data: dict[str, Any]) -> None:
         s12, 0.45, 5.30, 12.43, 1.60,
         "Kiến trúc Mã nguồn Gọn nhẹ (6 Module src/ + Lớp SentimentPredictor)",
         [
-            ("Web 3 Tab + CLI:", "Tab 1 (Câu đơn + từ khóa + so sánh 6 mô hình), Tab 2 (Leaderboard JSON), Tab 3 (Batch CSV đa bảng mã) + CLI python -m src.predict."),
+            ("Web 3 Tab + CLI:", "Tab 1 (Câu đơn + từ khóa + so sánh 4 mô hình), Tab 2 (Leaderboard JSON), Tab 3 (Batch CSV đa bảng mã) + CLI python -m src.predict."),
             ("Lớp trung tâm SentimentPredictor:", "Nạp models_bundle.joblib, cung cấp predict_one(), predict_all(), predict_batch(), explain_keywords(). [Chuyển sang DEMO TRỰC TIẾP]"),
         ],
         accent=C_TEAL,
         fill_rgb=C_SOFT_TEAL,
         font_pt=12.5,
     )
-    _set_notes(s12, "[TV5 & TV1 — 2.0 phút] Hệ thống thử nghiệm gồm 6 module mã nguồn sạch trong thư mục src/, xoay quanh lớp SentimentPredictor nạp gói 6 mô hình từ joblib, phục vụ cả dòng lệnh CLI và giao diện Web Streamlit 3 Tab. Sau đây nhóm xin chạy demo trực tiếp trên Streamlit với 1 câu phản hồi thực tế và 1 file CSV mẫu.")
+    _set_notes(s12, "[TV5 & TV1 — 2.0 phút] Hệ thống thử nghiệm gồm 6 module mã nguồn sạch trong thư mục src/, xoay quanh lớp SentimentPredictor nạp gói 4 mô hình từ joblib, phục vụ cả dòng lệnh CLI và giao diện Web Streamlit 3 Tab. Sau đây nhóm xin chạy demo trực tiếp trên Streamlit với 1 câu phản hồi thực tế và 1 file CSV mẫu.")
 
     # ------------------------------------------------------------------
     # SLIDE 13: CÁC KHÓ KHĂN GẶP PHẢI & CÁCH VƯỢT QUA (TV3 / TV4 - 0.6p)
@@ -1275,10 +1267,10 @@ def build_slides(data: dict[str, Any]) -> None:
         s13,
         ["Khó khăn gặp phải", "Giải pháp kỹ thuật đã áp dụng & Kết quả"],
         [
-            ["1. Accuracy Paradox & lệch lớp Neutral (+31.4%)", "Đổi sang Macro-F1; tắt tiên nghiệm lệch cho NB (+4.29%) và dùng Class Weight / Dampened."],
+            ["1. Accuracy Paradox & lệch lớp Neutral (+31.4%)", "Đổi sang Macro-F1; dùng Class Weight làm dịu (3.5x) và Dampened sqrt (2.88x)."],
             ["2. Xóa nhầm từ phủ định làm đảo cực câu", f"Phát hiện qua Ablation 5-Fold CV Train (đảo cực {data['tv2']['flipped_count_broken_stopwords']} câu OOF); tách 2 nhánh bảo toàn từ phủ định."],
             ["3. Mất luật Neutral & mlxtend chạy chậm (289s)", "Khai phá trên tập con 458 câu Neutral -> 0.24s; thêm Conviction/Kulczynski/IR."],
-            ["4. SMOTE nhiễu, nhân kép SVM & lỗi explain_keywords", "Dùng AdditiveChi2Sampler(2) + 1 tầng sqrt weight; vá kiểm tra khớp chiều trong predict.py."],
+            ["4. SMOTE nhiễu & lỗi lệch chiều explain_keywords", "Dùng AdditiveChi2Sampler(2) + lưới (C, w_Neu); vá kiểm tra khớp chiều trong predict.py."],
             ["5. Cây đơn Overfit, RF mù nút & SVD+Std ở MLP", "Chi2-3k+Entropy kéo RF lên 0.7320; XGB lossguide+L2 (0.7510); MLP Chi2+AddChi2 (0.7353)."],
             ["6. LIME cắt từ ghép & K-Means Euclid lệch độ dài", "split_expression=r'\\s+' cho LIME; Spherical K-Means (L2/Cosine) đẩy Purity 0.7157 -> 0.7751."],
         ],
@@ -1297,9 +1289,9 @@ def build_slides(data: dict[str, Any]) -> None:
         "4 Khám phá Chính Rút ra",
         [
             ("Tiền xử lý & hình học Cosine:", f"PyVi + phủ định (+0.57% CV5 Train, 5/5 folds); Spherical K-Means đẩy Purity lên {km['sentiment_purity']:.4f} (+5.94%)."),
-            ("Ánh xạ nhân Chi-squared & NB:", f"fit_prior=False cứu NB ({m_map['MultinomialNB']['Macro-F1']:.4f}); AddChi2(2) đẩy LR/SVM/MLP tăng mạnh."),
-            ("6/6 mô hình đều tăng trên Test:", f"MLP thuần sklearn ({m_map['MLP']['Macro-F1']:.4f}), RF ({m_map['RandomForest']['Macro-F1']:.4f}), XGBoost #1 ({m_map['XGBoost']['Macro-F1']:.4f})."),
-            ("Chọn mô hình & SoftVote-3:", f"XGBoost đỉnh Neutral; LR/SVM đỉnh Acc & tốc độ; SoftVote-3 đạt {sv_ext['test']['macro_f1']:.4f} (Acc {sv_ext['test']['accuracy']*100:.2f}%)."),
+            ("Ánh xạ nhân Chi-squared:", f"AddChi2(2) + lưới tham số đẩy LR lên Val {m_map['LogisticRegression']['Val Macro-F1']:.4f}, Acc {m_map['LogisticRegression']['Accuracy']*100:.2f}% và MLP lên {m_map['MLP']['Macro-F1']:.4f}."),
+            ("4/4 mô hình đều tăng trên Test:", f"MLP thuần sklearn ({m_map['MLP']['Macro-F1']:.4f}), RF ({m_map['RandomForest']['Macro-F1']:.4f}), XGBoost #1 ({m_map['XGBoost']['Macro-F1']:.4f})."),
+            ("Chọn mô hình & SoftVote-3:", f"XGBoost đỉnh Neutral; LR đỉnh Acc & tốc độ ({m_map['LogisticRegression']['Train Time (s)']:.2f}s); SoftVote-3 đạt {sv_ext['test']['macro_f1']:.4f} (Acc {sv_ext['test']['accuracy']*100:.2f}%)."),
         ],
         accent=C_NAVY,
         font_pt=12.0,

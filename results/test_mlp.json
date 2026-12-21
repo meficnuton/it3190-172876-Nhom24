@@ -1,7 +1,7 @@
 {
   "model_name": "MLP",
   "split": "test",
-  "timestamp": "2026-12-19T09:57:03",
+  "timestamp": "2026-12-20T01:40:06",
   "num_samples": 3166,
   "accuracy": 0.8844,
   "macro_f1": 0.7353,
@@ -31,7 +31,7 @@
   "member": "TV1",
   "cv_macro_f1_mean": 0.7369,
   "cv_macro_f1_std": 0.0138,
-  "train_time_sec": 30.86,
-  "latency_ms_per_sent": 0.0254,
+  "train_time_sec": 28.1,
+  "latency_ms_per_sent": 0.0209,
   "selected_config": "5. Chi2(3k)+AddChi2(2) + MLP(64, a=0.5) [sw^.5]"
 }

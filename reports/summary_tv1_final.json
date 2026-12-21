@@ -5,35 +5,35 @@
       "Val Macro-F1": 0.6838,
       "Val Acc": 0.8926,
       "F1 (Neu)": 0.2245,
-      "Time (s)": 5.34
+      "Time (s)": 5.3
     },
     {
       "Cấu hình MLP": "2. SVD(300d)+Std + MLP(128) [ROS 2.5x]",
       "Val Macro-F1": 0.7405,
       "Val Acc": 0.8958,
       "F1 (Neu)": 0.3902,
-      "Time (s)": 13.53
+      "Time (s)": 13.17
     },
     {
       "Cấu hình MLP": "3. SVD(300d)+L2Norm + MLP(128, a=0.05) [ROS 3.5x]",
       "Val Macro-F1": 0.7803,
       "Val Acc": 0.9078,
       "F1 (Neu)": 0.4921,
-      "Time (s)": 25.92
+      "Time (s)": 25.93
     },
     {
       "Cấu hình MLP": "4. Chi2(3k)+AddChi2(1) + MLP(64, a=0.3) [sw^.5]",
       "Val Macro-F1": 0.7702,
       "Val Acc": 0.904,
       "F1 (Neu)": 0.4615,
-      "Time (s)": 12.42
+      "Time (s)": 11.15
     },
     {
       "Cấu hình MLP": "5. Chi2(3k)+AddChi2(2) + MLP(64, a=0.5) [sw^.5]",
       "Val Macro-F1": 0.7808,
       "Val Acc": 0.9033,
       "F1 (Neu)": 0.4937,
-      "Time (s)": 30.86
+      "Time (s)": 28.1
     }
   ],
   "best_mlp_config": "5. Chi2(3k)+AddChi2(2) + MLP(64, a=0.5) [sw^.5]",
@@ -42,7 +42,7 @@
     "mean": 0.7369,
     "std": 0.0138
   },
-  "leaderboard_6models": [
+  "leaderboard_4models": [
     {
       "Model": "XGBoost",
       "Family": "Boosting (Lossguide + L2 + Dampened)",
@@ -63,33 +63,17 @@
       "Model": "LogisticRegression",
       "Family": "Tuyến tính Softmax + AddChi2(2)",
       "Member": "TV4",
-      "Val Macro-F1": 0.7833,
-      "CV Macro-F1": 0.7556,
-      "CV Std": 0.021,
-      "Macro-F1": 0.7462,
-      "Weighted-F1": 0.891,
-      "Accuracy": 0.8939,
-      "F1 (Neg)": 0.9151,
-      "F1 (Neu)": 0.4027,
-      "F1 (Pos)": 0.921,
-      "Train Time (s)": 4.04,
-      "Latency (ms/sent)": 0.0338
-    },
-    {
-      "Model": "LinearSVM",
-      "Family": "Tối đa hóa lề + AddChi2(2) + Platt",
-      "Member": "TV4",
-      "Val Macro-F1": 0.7968,
-      "CV Macro-F1": 0.7592,
-      "CV Std": 0.0189,
-      "Macro-F1": 0.7443,
-      "Weighted-F1": 0.8898,
-      "Accuracy": 0.8917,
-      "F1 (Neg)": 0.9149,
-      "F1 (Neu)": 0.3987,
-      "F1 (Pos)": 0.9192,
-      "Train Time (s)": 1.36,
-      "Latency (ms/sent)": 0.0363
+      "Val Macro-F1": 0.7956,
+      "CV Macro-F1": 0.7543,
+      "CV Std": 0.0192,
+      "Macro-F1": 0.7357,
+      "Weighted-F1": 0.8886,
+      "Accuracy": 0.8932,
+      "F1 (Neg)": 0.9143,
+      "F1 (Neu)": 0.3728,
+      "F1 (Pos)": 0.9199,
+      "Train Time (s)": 0.95,
+      "Latency (ms/sent)": 0.0109
     },
     {
       "Model": "MLP",
@@ -104,8 +88,8 @@
       "F1 (Neg)": 0.9102,
       "F1 (Neu)": 0.3818,
       "F1 (Pos)": 0.9137,
-      "Train Time (s)": 30.86,
-      "Latency (ms/sent)": 0.0254
+      "Train Time (s)": 28.1,
+      "Latency (ms/sent)": 0.0209
     },
     {
       "Model": "RandomForest",
@@ -122,74 +106,58 @@
       "F1 (Pos)": 0.9,
       "Train Time (s)": 1.78,
       "Latency (ms/sent)": 0.0638
-    },
-    {
-      "Model": "MultinomialNB",
-      "Family": "Xác suất sinh (fit_prior=False)",
-      "Member": "TV4",
-      "Val Macro-F1": 0.7707,
-      "CV Macro-F1": 0.7103,
-      "CV Std": 0.0206,
-      "Macro-F1": 0.6894,
-      "Weighted-F1": 0.8634,
-      "Accuracy": 0.8683,
-      "F1 (Neg)": 0.8908,
-      "F1 (Neu)": 0.2766,
-      "F1 (Pos)": 0.9008,
-      "Train Time (s)": 0.51,
-      "Latency (ms/sent)": 0.0418
     }
   ],
   "best_overall_model": "XGBoost",
   "soft_vote_extension": {
-    "weights": "0.45*LinearSVM + 0.25*LR + 0.30*XGBoost",
+    "weights": "0.40*LogisticRegression + 0.35*XGBoost + 0.25*MLP",
     "val": {
-      "accuracy": 0.9122,
-      "macro_f1": 0.7898,
-      "weighted_f1": 0.9122,
-      "f1_negative": 0.9243,
-      "f1_neutral": 0.5068,
-      "f1_positive": 0.9384,
+      "accuracy": 0.9128,
+      "macro_f1": 0.7901,
+      "weighted_f1": 0.9123,
+      "f1_negative": 0.927,
+      "f1_neutral": 0.507,
+      "f1_positive": 0.9361,
       "confusion_matrix": [
         [
-          653,
+          654,
+          16,
+          35
+        ],
+        [
           19,
-          33
+          36,
+          18
         ],
         [
-          21,
-          37,
-          15
-        ],
-        [
-          34,
+          33,
           17,
-          754
+          755
         ]
       ]
     },
     "test": {
-      "accuracy": 0.8958,
-      "macro_f1": 0.7641,
-      "weighted_f1": 0.8946,
-      "f1_negative": 0.9172,
-      "f1_neutral": 0.4543,
-      "f1_positive": 0.9207,
+      "accuracy": 0.8904,
+      "macro_f1": 0.7472,
+      "weighted_f1": 0.8886,
+      "f1_negative": 0.9127,
+      "f1_neutral": 0.4116,
+      "f1_positive": 0.9174,
       "confusion_matrix": [
         [
-          1324,
-          36,
+          1323,
+          37,
           49
         ],
         [
-          46,
-          72,
-          49
+          52,
+          64,
+          51
         ],
         [
-          108,
-          42,
-          1440
+          115,
+          43,
+          1432
         ]
       ]
     }

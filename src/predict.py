@@ -1,5 +1,5 @@
 """
-Giao diện dự đoán cảm xúc thống nhất cho cả 6 mô hình sklearn/XGBoost trong `models/models_bundle.joblib`.
+Giao diện dự đoán cảm xúc thống nhất cho cả 4 mô hình sklearn/XGBoost trong `models/models_bundle.joblib`.
 Hỗ trợ dùng trực tiếp từ Python (Streamlit Web Demo) hoặc dòng lệnh (CLI):
     python -m src.predict --model all "Thầy giảng rất nhiệt tình nhưng phòng máy hơi nóng colonsad"
 """
@@ -21,7 +21,7 @@ BUNDLE_PATH: Path = MODELS_DIR / "models_bundle.joblib"
 
 
 class SentimentPredictor:
-    """Lớp trung tâm nạp 6 mô hình, thực hiện dự đoán và giải thích từ khóa đóng góp."""
+    """Lớp trung tâm nạp 4 mô hình, thực hiện dự đoán và giải thích từ khóa đóng góp."""
 
     def __init__(self, bundle_path: Path | None = None) -> None:
         self.bundle_path: Path = bundle_path or BUNDLE_PATH
@@ -31,7 +31,7 @@ class SentimentPredictor:
         self.load_models()
 
     def load_models(self) -> None:
-        """Nạp bộ 6 pipeline đã huấn luyện từ `models/models_bundle.joblib`."""
+        """Nạp bộ 4 pipeline đã huấn luyện từ `models/models_bundle.joblib`."""
         if not self.bundle_path.exists():
             self.models = {}
             self.best_model_name = None
@@ -210,7 +210,7 @@ class SentimentPredictor:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Dự đoán cảm xúc UIT-VSFC (6 mô hình)")
+    parser = argparse.ArgumentParser(description="Dự đoán cảm xúc UIT-VSFC (4 mô hình)")
     parser.add_argument("text", type=str, help="Câu phản hồi sinh viên cần phân tích")
     parser.add_argument("--model", type=str, default="all", help="Tên mô hình hoặc 'all'")
     args = parser.parse_args()

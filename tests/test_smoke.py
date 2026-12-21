@@ -41,20 +41,18 @@ def test_mlxtend_fpgrowth_mining() -> None:
     assert set(["antecedents_str", "target_sentiment", "support", "confidence", "lift"]).issubset(rules.columns)
 
 
-def test_predictor_loads_all_six_models_and_handles_edge_cases() -> None:
+def test_predictor_loads_all_four_models_and_handles_edge_cases() -> None:
     predictor = SentimentPredictor()
     models = predictor.available_models()
-    assert len(models) == 6
+    assert len(models) == 4
     assert set(models) == {
-        "MultinomialNB",
         "LogisticRegression",
-        "LinearSVM",
         "RandomForest",
         "XGBoost",
         "MLP",
     }
     res_all = predictor.predict_all("Thầy giảng nhiệt tình nhưng phòng máy nóng colonsad")
-    assert len(res_all) == 6
+    assert len(res_all) == 4
     for r in res_all:
         assert r["label_en"] in {"Negative", "Neutral", "Positive"}
         assert abs(sum(r["probabilities"].values()) - 1.0) < 0.02

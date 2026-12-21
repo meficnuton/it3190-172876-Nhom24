@@ -1,57 +1,41 @@
 {
-    "model_name": "LogisticRegression_TFIDF_Chi2_TV4",
-    "model_file_name": "logisticregression",
-    "member_name": "TV4",
-    "split": "test",
-    "notes": "TF-IDF (1,2)-gram, max_features=15000, AdditiveChi2Sampler(sample_steps=2), C=1.0, class_weight={0:1.0, 1:4.5, 2:1.0}",
-    "n_samples": 3166,
-    "labels": {
-        "0": "Negative",
-        "1": "Neutral",
-        "2": "Positive"
-    },
-    "metrics": {
-        "accuracy": 0.8897662665824384,
-        "macro_f1": 0.7432486555682173,
-        "weighted_f1": 0.8878765301024236,
-        "per_class": {
-            "Negative": {
-                "precision": 0.887248322147651,
-                "recall": 0.9382540809084458,
-                "f1_score": 0.9120386340117281,
-                "support": 1409
-            },
-            "Neutral": {
-                "precision": 0.43356643356643354,
-                "recall": 0.3712574850299401,
-                "f1_score": 0.4,
-                "support": 167
-            },
-            "Positive": {
-                "precision": 0.9347684279191129,
-                "recall": 0.9012578616352201,
-                "f1_score": 0.9177073326929235,
-                "support": 1590
-            }
-        },
-        "neutral_f1": 0.4,
-        "neutral_recall": 0.3712574850299401
-    },
-    "confusion_matrix": [
-        [
-            1322,
-            36,
-            51
-        ],
-        [
-            56,
-            62,
-            49
-        ],
-        [
-            112,
-            45,
-            1433
-        ]
+  "model_name": "LogisticRegression",
+  "split": "test",
+  "timestamp": "2026-12-20T01:36:31",
+  "num_samples": 3166,
+  "accuracy": 0.8932,
+  "macro_f1": 0.7357,
+  "weighted_f1": 0.8886,
+  "f1_negative": 0.9143,
+  "f1_neutral": 0.3728,
+  "f1_positive": 0.9199,
+  "confusion_matrix": [
+    [
+      1328,
+      28,
+      53
+    ],
+    [
+      58,
+      52,
+      57
+    ],
+    [
+      110,
+      32,
+      1448
     ]
+  ],
+  "figure_path": "reports\\figures\\cm_test_logisticregression.png",
+  "family": "Tuyến tính Softmax + AddChi2(2)",
+  "member": "TV4",
+  "cv_macro_f1_mean": 0.7543,
+  "cv_macro_f1_std": 0.0192,
+  "train_time_sec": 0.95,
+  "latency_ms_per_sent": 0.0109,
+  "best_params": {
+    "C": 1.0,
+    "add_chi2_steps": 2,
+    "class_weight_neu": "3.5x"
+  }
 }

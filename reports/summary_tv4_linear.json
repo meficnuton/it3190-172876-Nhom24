@@ -1,376 +1,298 @@
 {
-    "project": "UIT-VSFC Sentiment Analysis",
-    "member": "TV4",
-    "task": "Linear and Probabilistic Models",
-    "dataset": {
-        "train_samples": 11426,
-        "validation_samples": 1583,
-        "test_samples": 3166,
-        "labels": {
-            "0": "Negative",
-            "1": "Neutral",
-            "2": "Positive"
-        }
+  "bow_vs_tfidf": [
+    {
+      "Biểu diễn": "BoW (1,1)",
+      "Val Macro-F1": 0.7382,
+      "Val Acc": 0.8667,
+      "F1 (Neu)": 0.4049
     },
-    "evaluation": {
-        "cross_validation": "Stratified 5-Fold",
-        "primary_metric": "macro_f1",
-        "test_policy": "Final evaluation after model selection"
+    {
+      "Biểu diễn": "TF-IDF (1,1)",
+      "Val Macro-F1": 0.7269,
+      "Val Acc": 0.8604,
+      "F1 (Neu)": 0.378
     },
-    "selected_model": "LogisticRegression",
-    "models": {
-        "MultinomialNB": {
-            "cv": {
-                "macro_f1": 0.718781,
-                "std": 0.01074,
-                "accuracy": 0.880622,
-                "best_cv_config": {
-                    "vectorizer": "BoW",
-                    "alpha": 0.01,
-                    "fit_prior": false
-                }
-            },
-            "selected_config": {
-                "vectorizer": "TF-IDF",
-                "ngram_range": [
-                    1,
-                    2
-                ],
-                "max_features": 15000,
-                "alpha": 0.01,
-                "fit_prior": false
-            },
-            "validation": {
-                "accuracy": 0.881238155401137,
-                "macro_f1": 0.7525549154630361,
-                "weighted_f1": 0.8828807774776091,
-                "neutral_f1": 0.45161290322580644,
-                "neutral_recall": 0.4794520547945205,
-                "per_class": {
-                    "Negative": {
-                        "precision": 0.863395225464191,
-                        "recall": 0.9234042553191489,
-                        "f1_score": 0.8923920493488691,
-                        "support": 705
-                    },
-                    "Neutral": {
-                        "precision": 0.4268292682926829,
-                        "recall": 0.4794520547945205,
-                        "f1_score": 0.45161290322580644,
-                        "support": 73
-                    },
-                    "Positive": {
-                        "precision": 0.9491298527443106,
-                        "recall": 0.8807453416149068,
-                        "f1_score": 0.913659793814433,
-                        "support": 805
-                    }
-                },
-                "confusion_matrix": [
-                    [
-                        651,
-                        28,
-                        26
-                    ],
-                    [
-                        26,
-                        35,
-                        12
-                    ],
-                    [
-                        77,
-                        19,
-                        709
-                    ]
-                ]
-            },
-            "test": {
-                "accuracy": 0.8547062539481997,
-                "macro_f1": 0.6962165816385765,
-                "weighted_f1": 0.8569291351218424,
-                "neutral_f1": 0.3154929577464789,
-                "neutral_recall": 0.33532934131736525,
-                "per_class": {
-                    "Negative": {
-                        "precision": 0.8451443569553806,
-                        "recall": 0.9141234918381831,
-                        "f1_score": 0.8782816229116945,
-                        "support": 1409
-                    },
-                    "Neutral": {
-                        "precision": 0.2978723404255319,
-                        "recall": 0.33532934131736525,
-                        "f1_score": 0.3154929577464789,
-                        "support": 167
-                    },
-                    "Positive": {
-                        "precision": 0.936726272352132,
-                        "recall": 0.8566037735849057,
-                        "f1_score": 0.8948751642575559,
-                        "support": 1590
-                    }
-                },
-                "confusion_matrix": [
-                    [
-                        1288,
-                        71,
-                        50
-                    ],
-                    [
-                        69,
-                        56,
-                        42
-                    ],
-                    [
-                        167,
-                        61,
-                        1362
-                    ]
-                ]
-            }
-        },
-        "LogisticRegression": {
-            "cv": {
-                "macro_f1": 0.756419,
-                "std": 0.018848,
-                "accuracy": 0.906966,
-                "best_cv_config": {
-                    "C": 1.0,
-                    "class_weight": {
-                        "0": 1.0,
-                        "1": 4.5,
-                        "2": 1.0
-                    }
-                }
-            },
-            "selected_config": {
-                "vectorizer": "TF-IDF",
-                "ngram_range": [
-                    1,
-                    2
-                ],
-                "max_features": 15000,
-                "sublinear_tf": true,
-                "feature_transform": "AdditiveChi2Sampler",
-                "sample_steps": 2,
-                "C": 1.0,
-                "class_weight": {
-                    "0": 1.0,
-                    "1": 4.5,
-                    "2": 1.0
-                }
-            },
-            "validation": {
-                "accuracy": 0.9084017687934302,
-                "macro_f1": 0.786962858209888,
-                "weighted_f1": 0.9096096142588356,
-                "neutral_f1": 0.5032258064516129,
-                "neutral_recall": 0.5342465753424658,
-                "per_class": {
-                    "Negative": {
-                        "precision": 0.9257142857142857,
-                        "recall": 0.9191489361702128,
-                        "f1_score": 0.9224199288256227,
-                        "support": 705
-                    },
-                    "Neutral": {
-                        "precision": 0.47560975609756095,
-                        "recall": 0.5342465753424658,
-                        "f1_score": 0.5032258064516129,
-                        "support": 73
-                    },
-                    "Positive": {
-                        "precision": 0.9375780274656679,
-                        "recall": 0.9329192546583851,
-                        "f1_score": 0.9352428393524284,
-                        "support": 805
-                    }
-                },
-                "confusion_matrix": [
-                    [
-                        648,
-                        22,
-                        35
-                    ],
-                    [
-                        19,
-                        39,
-                        15
-                    ],
-                    [
-                        33,
-                        21,
-                        751
-                    ]
-                ]
-            },
-            "test": {
-                "accuracy": 0.8897662665824384,
-                "macro_f1": 0.7432486555682173,
-                "weighted_f1": 0.8878765301024236,
-                "neutral_f1": 0.4,
-                "neutral_recall": 0.3712574850299401,
-                "per_class": {
-                    "Negative": {
-                        "precision": 0.887248322147651,
-                        "recall": 0.9382540809084458,
-                        "f1_score": 0.9120386340117281,
-                        "support": 1409
-                    },
-                    "Neutral": {
-                        "precision": 0.43356643356643354,
-                        "recall": 0.3712574850299401,
-                        "f1_score": 0.4,
-                        "support": 167
-                    },
-                    "Positive": {
-                        "precision": 0.9347684279191129,
-                        "recall": 0.9012578616352201,
-                        "f1_score": 0.9177073326929235,
-                        "support": 1590
-                    }
-                },
-                "confusion_matrix": [
-                    [
-                        1322,
-                        36,
-                        51
-                    ],
-                    [
-                        56,
-                        62,
-                        49
-                    ],
-                    [
-                        112,
-                        45,
-                        1433
-                    ]
-                ]
-            }
-        },
-        "LinearSVM": {
-            "cv": {
-                "macro_f1": 0.71337,
-                "std": 0.018887,
-                "accuracy": 0.912655,
-                "best_cv_config": {
-                    "C": 0.5,
-                    "class_weight": {
-                        "0": 1.0,
-                        "1": 4.5,
-                        "2": 1.0
-                    }
-                }
-            },
-            "selected_config": {
-                "vectorizer": "TF-IDF",
-                "ngram_range": [
-                    1,
-                    2
-                ],
-                "max_features": 15000,
-                "sublinear_tf": true,
-                "feature_transform": "AdditiveChi2Sampler",
-                "sample_steps": 2,
-                "classifier": "LinearSVC",
-                "C": 0.5,
-                "class_weight": {
-                    "0": 1.0,
-                    "1": 4.5,
-                    "2": 1.0
-                },
-                "calibration": "Platt Scaling",
-                "calibration_cv": 3
-            },
-            "validation": {
-                "accuracy": 0.9115603284902085,
-                "macro_f1": 0.7316576982372519,
-                "weighted_f1": 0.9020042159597154,
-                "neutral_f1": 0.3368421052631579,
-                "neutral_recall": 0.2191780821917808,
-                "per_class": {
-                    "Negative": {
-                        "precision": 0.9129834254143646,
-                        "recall": 0.9375886524822695,
-                        "f1_score": 0.9251224632610217,
-                        "support": 705
-                    },
-                    "Neutral": {
-                        "precision": 0.7272727272727273,
-                        "recall": 0.2191780821917808,
-                        "f1_score": 0.3368421052631579,
-                        "support": 73
-                    },
-                    "Positive": {
-                        "precision": 0.9151732377538829,
-                        "recall": 0.9515527950310559,
-                        "f1_score": 0.9330085261875761,
-                        "support": 805
-                    }
-                },
-                "confusion_matrix": [
-                    [
-                        661,
-                        3,
-                        41
-                    ],
-                    [
-                        27,
-                        16,
-                        30
-                    ],
-                    [
-                        36,
-                        3,
-                        766
-                    ]
-                ]
-            },
-            "test": {
-                "accuracy": 0.8967150979153506,
-                "macro_f1": 0.6993800620655347,
-                "weighted_f1": 0.8834812644564605,
-                "neutral_f1": 0.2621359223300971,
-                "neutral_recall": 0.16167664670658682,
-                "per_class": {
-                    "Negative": {
-                        "precision": 0.8798955613577023,
-                        "recall": 0.9567068843151171,
-                        "f1_score": 0.916695001700102,
-                        "support": 1409
-                    },
-                    "Neutral": {
-                        "precision": 0.6923076923076923,
-                        "recall": 0.16167664670658682,
-                        "f1_score": 0.2621359223300971,
-                        "support": 167
-                    },
-                    "Positive": {
-                        "precision": 0.9178683385579938,
-                        "recall": 0.9207547169811321,
-                        "f1_score": 0.9193092621664051,
-                        "support": 1590
-                    }
-                },
-                "confusion_matrix": [
-                    [
-                        1348,
-                        3,
-                        58
-                    ],
-                    [
-                        67,
-                        27,
-                        73
-                    ],
-                    [
-                        117,
-                        9,
-                        1464
-                    ]
-                ]
-            }
-        }
+    {
+      "Biểu diễn": "TF-IDF (1,2)",
+      "Val Macro-F1": 0.7628,
+      "Val Acc": 0.8926,
+      "F1 (Neu)": 0.452
     }
+  ],
+  "imbalance_comparison": [
+    {
+      "Chiến lược": "1. Không xử lý",
+      "Val Macro-F1": 0.6776,
+      "Val Acc": 0.9109,
+      "Recall (Neu)": 0.0959,
+      "F1 (Neu)": 0.1728
+    },
+    {
+      "Chiến lược": "2. SMOTE (Train-only)",
+      "Val Macro-F1": 0.7473,
+      "Val Acc": 0.8888,
+      "Recall (Neu)": 0.5205,
+      "F1 (Neu)": 0.4043
+    },
+    {
+      "Chiến lược": "3. Class Weight (Balanced)",
+      "Val Macro-F1": 0.7628,
+      "Val Acc": 0.8926,
+      "Recall (Neu)": 0.5479,
+      "F1 (Neu)": 0.452
+    }
+  ],
+  "lr_chi2_ablation": [
+    {
+      "Cấu hình LR": "TF-IDF(1,2) + LR(C=2.0, balanced) [Baseline]",
+      "Val Macro-F1": 0.7675,
+      "Val Acc": 0.8996,
+      "F1 (Neu)": 0.4551
+    },
+    {
+      "Cấu hình LR": "TF-IDF(1,2) + AddChi2(steps=1) + LR(C=1.0, cw=4.5)",
+      "Val Macro-F1": 0.7754,
+      "Val Acc": 0.9078,
+      "F1 (Neu)": 0.4714
+    },
+    {
+      "Cấu hình LR": "TF-IDF(1,2) + AddChi2(steps=2) + LR(C=1.0, cw=4.5)",
+      "Val Macro-F1": 0.7829,
+      "Val Acc": 0.9103,
+      "F1 (Neu)": 0.4895
+    }
+  ],
+  "lr_param_grid": [
+    {
+      "Trọng số Neutral": "2.5x",
+      "C": 0.2,
+      "Val Macro-F1": 0.7382,
+      "Val Acc": 0.9097,
+      "F1 (Neu)": 0.36
+    },
+    {
+      "Trọng số Neutral": "2.5x",
+      "C": 0.5,
+      "Val Macro-F1": 0.7428,
+      "Val Acc": 0.9103,
+      "F1 (Neu)": 0.3704
+    },
+    {
+      "Trọng số Neutral": "2.5x",
+      "C": 1.0,
+      "Val Macro-F1": 0.7682,
+      "Val Acc": 0.9141,
+      "F1 (Neu)": 0.4407
+    },
+    {
+      "Trọng số Neutral": "2.5x",
+      "C": 2.0,
+      "Val Macro-F1": 0.7819,
+      "Val Acc": 0.9154,
+      "F1 (Neu)": 0.48
+    },
+    {
+      "Trọng số Neutral": "2.5x",
+      "C": 5.0,
+      "Val Macro-F1": 0.7804,
+      "Val Acc": 0.9109,
+      "F1 (Neu)": 0.4844
+    },
+    {
+      "Trọng số Neutral": "3.5x",
+      "C": 0.2,
+      "Val Macro-F1": 0.7614,
+      "Val Acc": 0.9103,
+      "F1 (Neu)": 0.4274
+    },
+    {
+      "Trọng số Neutral": "3.5x",
+      "C": 0.5,
+      "Val Macro-F1": 0.7771,
+      "Val Acc": 0.9116,
+      "F1 (Neu)": 0.4724
+    },
+    {
+      "Trọng số Neutral": "3.5x",
+      "C": 1.0,
+      "Val Macro-F1": 0.7956,
+      "Val Acc": 0.9154,
+      "F1 (Neu)": 0.5224
+    },
+    {
+      "Trọng số Neutral": "3.5x",
+      "C": 2.0,
+      "Val Macro-F1": 0.7902,
+      "Val Acc": 0.9141,
+      "F1 (Neu)": 0.5075
+    },
+    {
+      "Trọng số Neutral": "3.5x",
+      "C": 5.0,
+      "Val Macro-F1": 0.7722,
+      "Val Acc": 0.9078,
+      "F1 (Neu)": 0.4627
+    },
+    {
+      "Trọng số Neutral": "4.5x",
+      "C": 0.2,
+      "Val Macro-F1": 0.7695,
+      "Val Acc": 0.9065,
+      "F1 (Neu)": 0.4559
+    },
+    {
+      "Trọng số Neutral": "4.5x",
+      "C": 0.5,
+      "Val Macro-F1": 0.7747,
+      "Val Acc": 0.9059,
+      "F1 (Neu)": 0.4722
+    },
+    {
+      "Trọng số Neutral": "4.5x",
+      "C": 1.0,
+      "Val Macro-F1": 0.7829,
+      "Val Acc": 0.9103,
+      "F1 (Neu)": 0.4895
+    },
+    {
+      "Trọng số Neutral": "4.5x",
+      "C": 2.0,
+      "Val Macro-F1": 0.7833,
+      "Val Acc": 0.9128,
+      "F1 (Neu)": 0.4857
+    },
+    {
+      "Trọng số Neutral": "4.5x",
+      "C": 5.0,
+      "Val Macro-F1": 0.7768,
+      "Val Acc": 0.9084,
+      "F1 (Neu)": 0.4748
+    },
+    {
+      "Trọng số Neutral": "6.0x",
+      "C": 0.2,
+      "Val Macro-F1": 0.7715,
+      "Val Acc": 0.8989,
+      "F1 (Neu)": 0.472
+    },
+    {
+      "Trọng số Neutral": "6.0x",
+      "C": 0.5,
+      "Val Macro-F1": 0.7817,
+      "Val Acc": 0.9046,
+      "F1 (Neu)": 0.4937
+    },
+    {
+      "Trọng số Neutral": "6.0x",
+      "C": 1.0,
+      "Val Macro-F1": 0.7792,
+      "Val Acc": 0.9071,
+      "F1 (Neu)": 0.4805
+    },
+    {
+      "Trọng số Neutral": "6.0x",
+      "C": 2.0,
+      "Val Macro-F1": 0.7853,
+      "Val Acc": 0.9103,
+      "F1 (Neu)": 0.4935
+    },
+    {
+      "Trọng số Neutral": "6.0x",
+      "C": 5.0,
+      "Val Macro-F1": 0.7772,
+      "Val Acc": 0.904,
+      "F1 (Neu)": 0.4832
+    },
+    {
+      "Trọng số Neutral": "balanced (~8.3x)",
+      "C": 0.2,
+      "Val Macro-F1": 0.7577,
+      "Val Acc": 0.8724,
+      "F1 (Neu)": 0.4609
+    },
+    {
+      "Trọng số Neutral": "balanced (~8.3x)",
+      "C": 0.5,
+      "Val Macro-F1": 0.777,
+      "Val Acc": 0.892,
+      "F1 (Neu)": 0.4906
+    },
+    {
+      "Trọng số Neutral": "balanced (~8.3x)",
+      "C": 1.0,
+      "Val Macro-F1": 0.7808,
+      "Val Acc": 0.897,
+      "F1 (Neu)": 0.4974
+    },
+    {
+      "Trọng số Neutral": "balanced (~8.3x)",
+      "C": 2.0,
+      "Val Macro-F1": 0.784,
+      "Val Acc": 0.9021,
+      "F1 (Neu)": 0.5
+    },
+    {
+      "Trọng số Neutral": "balanced (~8.3x)",
+      "C": 5.0,
+      "Val Macro-F1": 0.7837,
+      "Val Acc": 0.9033,
+      "F1 (Neu)": 0.5
+    }
+  ],
+  "best_params": {
+    "LogisticRegression": {
+      "C": 1.0,
+      "add_chi2_steps": 2,
+      "class_weight_neu": "3.5x"
+    }
+  },
+  "cv_summary": {
+    "LogisticRegression": {
+      "mean": 0.7543,
+      "std": 0.0192
+    }
+  },
+  "test_results": [
+    {
+      "model_name": "LogisticRegression",
+      "split": "test",
+      "timestamp": "2026-12-20T01:36:31",
+      "num_samples": 3166,
+      "accuracy": 0.8932,
+      "macro_f1": 0.7357,
+      "weighted_f1": 0.8886,
+      "f1_negative": 0.9143,
+      "f1_neutral": 0.3728,
+      "f1_positive": 0.9199,
+      "confusion_matrix": [
+        [
+          1328,
+          28,
+          53
+        ],
+        [
+          58,
+          52,
+          57
+        ],
+        [
+          110,
+          32,
+          1448
+        ]
+      ],
+      "figure_path": "reports\\figures\\cm_test_logisticregression.png",
+      "family": "Tuyến tính Softmax + AddChi2(2)",
+      "member": "TV4",
+      "cv_macro_f1_mean": 0.7543,
+      "cv_macro_f1_std": 0.0192,
+      "train_time_sec": 0.95,
+      "latency_ms_per_sent": 0.0109,
+      "best_params": {
+        "C": 1.0,
+        "add_chi2_steps": 2,
+        "class_weight_neu": "3.5x"
+      }
+    }
+  ]
 }

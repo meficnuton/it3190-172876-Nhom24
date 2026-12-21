@@ -1,6 +1,6 @@
 """
 Ứng dụng Web Demo Phân tích Cảm xúc Phản hồi Sinh viên (UIT-VSFC) — 3 Tab Trực quan:
-  - Tab 1: Dự đoán 1 câu phản hồi, giải thích từ khóa đóng góp & so sánh đồng thời 6 mô hình.
+  - Tab 1: Dự đoán 1 câu phản hồi, giải thích từ khóa đóng góp & so sánh đồng thời 4 mô hình.
   - Tab 2: Bảng xếp hạng & biểu đồ hiệu năng thực nghiệm đọc từ `results/*.json`.
   - Tab 3: Dự đoán hàng loạt từ file CSV khảo sát sinh viên.
 
@@ -65,7 +65,7 @@ st.set_page_config(
 st.title("🎓 Hệ thống Phân tích Cảm xúc Phản hồi Sinh viên (UIT-VSFC)")
 st.caption(
     "Đồ án IT3190 — Nhập môn Học máy và Khai phá dữ liệu | "
-    "6 Mô hình: MultinomialNB, LogisticRegression, LinearSVM, RandomForest, XGBoost & sklearn MLP"
+    "4 Mô hình: LogisticRegression, RandomForest, XGBoost & sklearn MLP"
 )
 
 
@@ -91,7 +91,7 @@ with st.sidebar:
         st.rerun()
 
 tab1, tab2, tab3 = st.tabs([
-    "💬 Dự đoán & So sánh 6 Mô hình",
+    "💬 Dự đoán & So sánh 4 Mô hình",
     "🏆 Bảng Xếp hạng Thực nghiệm",
     "📂 Dự đoán Hàng loạt (CSV)",
 ])
@@ -141,7 +141,7 @@ with tab1:
                 else:
                     st.info("Không đủ từ khóa có nghĩa để giải thích.")
 
-            st.markdown("#### Đối chiếu đồng thời cả 6 mô hình trên cùng câu trên")
+            st.markdown("#### Đối chiếu đồng thời cả 4 mô hình trên cùng câu trên")
             all_rows = []
             for r in predictor.predict_all(user_text):
                 all_rows.append({
@@ -174,7 +174,7 @@ with tab2:
         c_chart1, c_chart2 = st.columns(2)
         with c_chart1:
             st.markdown("**Test Macro-F1 vs F1 (Neutral)**")
-            st.bar_chart(merged.set_index("Model")[["Macro-F1", "F1 (Neu)"]])
+            st.bar_chart(merged.set_index("Model")[["Macro-F1", "F1 (Neu)"]], stack=False)
         with c_chart2:
             st.markdown("**Thời gian huấn luyện (giây)**")
             if "Train Time (s)" in merged.columns:
