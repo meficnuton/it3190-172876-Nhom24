@@ -1,0 +1,37 @@
+{
+  "model_name": "MLP",
+  "split": "validation",
+  "timestamp": "2026-12-19T09:57:02",
+  "num_samples": 1583,
+  "accuracy": 0.9033,
+  "macro_f1": 0.7808,
+  "weighted_f1": 0.905,
+  "f1_negative": 0.9155,
+  "f1_neutral": 0.4937,
+  "f1_positive": 0.9331,
+  "confusion_matrix": [
+    [
+      645,
+      27,
+      33
+    ],
+    [
+      19,
+      39,
+      15
+    ],
+    [
+      40,
+      19,
+      746
+    ]
+  ],
+  "figure_path": null,
+  "family": "Mạng Nơ-ron truyền thẳng (Chi2(3k)+AddChi2(2) + MLP(64, a=0.5) [sw^.5])",
+  "member": "TV1",
+  "cv_macro_f1_mean": 0.7369,
+  "cv_macro_f1_std": 0.0138,
+  "train_time_sec": 30.86,
+  "latency_ms_per_sent": 0.0254,
+  "selected_config": "5. Chi2(3k)+AddChi2(2) + MLP(64, a=0.5) [sw^.5]"
+}

@@ -1,0 +1,422 @@
+{
+  "mlp_ablation": [
+    {
+      "Cấu hình MLP": "1. SVD(300d)+Std + MLP(128) [No Oversample]",
+      "Val Macro-F1": 0.6838,
+      "Val Acc": 0.8926,
+      "F1 (Neu)": 0.2245,
+      "Time (s)": 5.34
+    },
+    {
+      "Cấu hình MLP": "2. SVD(300d)+Std + MLP(128) [ROS 2.5x]",
+      "Val Macro-F1": 0.7405,
+      "Val Acc": 0.8958,
+      "F1 (Neu)": 0.3902,
+      "Time (s)": 13.53
+    },
+    {
+      "Cấu hình MLP": "3. SVD(300d)+L2Norm + MLP(128, a=0.05) [ROS 3.5x]",
+      "Val Macro-F1": 0.7803,
+      "Val Acc": 0.9078,
+      "F1 (Neu)": 0.4921,
+      "Time (s)": 25.92
+    },
+    {
+      "Cấu hình MLP": "4. Chi2(3k)+AddChi2(1) + MLP(64, a=0.3) [sw^.5]",
+      "Val Macro-F1": 0.7702,
+      "Val Acc": 0.904,
+      "F1 (Neu)": 0.4615,
+      "Time (s)": 12.42
+    },
+    {
+      "Cấu hình MLP": "5. Chi2(3k)+AddChi2(2) + MLP(64, a=0.5) [sw^.5]",
+      "Val Macro-F1": 0.7808,
+      "Val Acc": 0.9033,
+      "F1 (Neu)": 0.4937,
+      "Time (s)": 30.86
+    }
+  ],
+  "best_mlp_config": "5. Chi2(3k)+AddChi2(2) + MLP(64, a=0.5) [sw^.5]",
+  "best_mlp_idx": 4,
+  "mlp_cv": {
+    "mean": 0.7369,
+    "std": 0.0138
+  },
+  "leaderboard_6models": [
+    {
+      "Model": "XGBoost",
+      "Family": "Boosting (Lossguide + L2 + Dampened)",
+      "Member": "TV5",
+      "Val Macro-F1": 0.796,
+      "CV Macro-F1": 0.7514,
+      "CV Std": 0.0123,
+      "Macro-F1": 0.751,
+      "Weighted-F1": 0.8781,
+      "Accuracy": 0.8765,
+      "F1 (Neg)": 0.8989,
+      "F1 (Neu)": 0.4494,
+      "F1 (Pos)": 0.9047,
+      "Train Time (s)": 30.57,
+      "Latency (ms/sent)": 0.0644
+    },
+    {
+      "Model": "LogisticRegression",
+      "Family": "Tuyến tính Softmax + AddChi2(2)",
+      "Member": "TV4",
+      "Val Macro-F1": 0.7833,
+      "CV Macro-F1": 0.7556,
+      "CV Std": 0.021,
+      "Macro-F1": 0.7462,
+      "Weighted-F1": 0.891,
+      "Accuracy": 0.8939,
+      "F1 (Neg)": 0.9151,
+      "F1 (Neu)": 0.4027,
+      "F1 (Pos)": 0.921,
+      "Train Time (s)": 4.04,
+      "Latency (ms/sent)": 0.0338
+    },
+    {
+      "Model": "LinearSVM",
+      "Family": "Tối đa hóa lề + AddChi2(2) + Platt",
+      "Member": "TV4",
+      "Val Macro-F1": 0.7968,
+      "CV Macro-F1": 0.7592,
+      "CV Std": 0.0189,
+      "Macro-F1": 0.7443,
+      "Weighted-F1": 0.8898,
+      "Accuracy": 0.8917,
+      "F1 (Neg)": 0.9149,
+      "F1 (Neu)": 0.3987,
+      "F1 (Pos)": 0.9192,
+      "Train Time (s)": 1.36,
+      "Latency (ms/sent)": 0.0363
+    },
+    {
+      "Model": "MLP",
+      "Family": "Mạng Nơ-ron truyền thẳng (Chi2(3k)+AddChi2(2) + MLP(64, a=0.5) [sw^.5])",
+      "Member": "TV1",
+      "Val Macro-F1": 0.7808,
+      "CV Macro-F1": 0.7369,
+      "CV Std": 0.0138,
+      "Macro-F1": 0.7353,
+      "Weighted-F1": 0.8841,
+      "Accuracy": 0.8844,
+      "F1 (Neg)": 0.9102,
+      "F1 (Neu)": 0.3818,
+      "F1 (Pos)": 0.9137,
+      "Train Time (s)": 30.86,
+      "Latency (ms/sent)": 0.0254
+    },
+    {
+      "Model": "RandomForest",
+      "Family": "Bagging (Chi2-3k + Entropy)",
+      "Member": "TV5",
+      "Val Macro-F1": 0.7669,
+      "CV Macro-F1": 0.7349,
+      "CV Std": 0.0223,
+      "Macro-F1": 0.732,
+      "Weighted-F1": 0.8703,
+      "Accuracy": 0.8724,
+      "F1 (Neg)": 0.8922,
+      "F1 (Neu)": 0.4039,
+      "F1 (Pos)": 0.9,
+      "Train Time (s)": 1.78,
+      "Latency (ms/sent)": 0.0638
+    },
+    {
+      "Model": "MultinomialNB",
+      "Family": "Xác suất sinh (fit_prior=False)",
+      "Member": "TV4",
+      "Val Macro-F1": 0.7707,
+      "CV Macro-F1": 0.7103,
+      "CV Std": 0.0206,
+      "Macro-F1": 0.6894,
+      "Weighted-F1": 0.8634,
+      "Accuracy": 0.8683,
+      "F1 (Neg)": 0.8908,
+      "F1 (Neu)": 0.2766,
+      "F1 (Pos)": 0.9008,
+      "Train Time (s)": 0.51,
+      "Latency (ms/sent)": 0.0418
+    }
+  ],
+  "best_overall_model": "XGBoost",
+  "soft_vote_extension": {
+    "weights": "0.45*LinearSVM + 0.25*LR + 0.30*XGBoost",
+    "val": {
+      "accuracy": 0.9122,
+      "macro_f1": 0.7898,
+      "weighted_f1": 0.9122,
+      "f1_negative": 0.9243,
+      "f1_neutral": 0.5068,
+      "f1_positive": 0.9384,
+      "confusion_matrix": [
+        [
+          653,
+          19,
+          33
+        ],
+        [
+          21,
+          37,
+          15
+        ],
+        [
+          34,
+          17,
+          754
+        ]
+      ]
+    },
+    "test": {
+      "accuracy": 0.8958,
+      "macro_f1": 0.7641,
+      "weighted_f1": 0.8946,
+      "f1_negative": 0.9172,
+      "f1_neutral": 0.4543,
+      "f1_positive": 0.9207,
+      "confusion_matrix": [
+        [
+          1324,
+          36,
+          49
+        ],
+        [
+          46,
+          72,
+          49
+        ],
+        [
+          108,
+          42,
+          1440
+        ]
+      ]
+    }
+  },
+  "lime_cases": [
+    {
+      "case": "Khen rõ ràng",
+      "raw": "thầy giảng rất nhiệt tình và dễ hiểu .",
+      "clean": "thầy giảng rất nhiệt_tình và dễ hiểu",
+      "pred": "Positive",
+      "prob": 0.9991,
+      "top_features": [
+        [
+          "nhiệt_tình",
+          0.1226
+        ],
+        [
+          "dễ",
+          0.0785
+        ],
+        [
+          "hiểu",
+          0.0607
+        ],
+        [
+          "rất",
+          0.0603
+        ],
+        [
+          "và",
+          0.022
+        ],
+        [
+          "thầy",
+          0.019
+        ]
+      ]
+    },
+    {
+      "case": "Chê cơ sở vật chất",
+      "raw": "phòng thực hành máy chiếu bị mờ , điều hòa quá nóng .",
+      "clean": "phòng thực_hành máy_chiếu bị mờ điều hòa quá nóng",
+      "pred": "Negative",
+      "prob": 0.9974,
+      "top_features": [
+        [
+          "quá",
+          0.1311
+        ],
+        [
+          "phòng",
+          0.1152
+        ],
+        [
+          "bị",
+          0.1149
+        ],
+        [
+          "máy_chiếu",
+          0.0827
+        ],
+        [
+          "thực_hành",
+          0.0325
+        ],
+        [
+          "mờ",
+          0.0158
+        ]
+      ]
+    },
+    {
+      "case": "Trung tính",
+      "raw": "ngoài ra , các mặt còn lại em không có ý kiến .",
+      "clean": "ngoài_ra các mặt còn lại em không có ý_kiến",
+      "pred": "Neutral",
+      "prob": 0.5198,
+      "top_features": [
+        [
+          "còn",
+          -0.3345
+        ],
+        [
+          "ý_kiến",
+          0.1959
+        ],
+        [
+          "em",
+          0.1926
+        ],
+        [
+          "có",
+          0.1915
+        ],
+        [
+          "lại",
+          -0.188
+        ],
+        [
+          "mặt",
+          -0.0682
+        ]
+      ]
+    },
+    {
+      "case": "Phủ định phức tạp",
+      "raw": "thầy hướng dẫn thực hành rất không tốt .",
+      "clean": "thầy hướng_dẫn thực_hành rất không tốt",
+      "pred": "Negative",
+      "prob": 0.5874,
+      "top_features": [
+        [
+          "không",
+          0.6145
+        ],
+        [
+          "thực_hành",
+          0.1314
+        ],
+        [
+          "hướng_dẫn",
+          0.1151
+        ],
+        [
+          "thầy",
+          0.0406
+        ],
+        [
+          "rất",
+          -0.0343
+        ],
+        [
+          "tốt",
+          -0.0271
+        ]
+      ]
+    }
+  ],
+  "error_analysis": {
+    "model": "XGBoost",
+    "total_errors": 391,
+    "error_rate_pct": 12.35,
+    "neutral_boundary_errors": 196,
+    "neutral_boundary_share_pct": 50.13,
+    "by_length_bucket": [
+      {
+        "bucket": "1-5 từ",
+        "count": 310,
+        "sum": 64,
+        "error_rate_pct": 20.65
+      },
+      {
+        "bucket": "6-12 từ",
+        "count": 1484,
+        "sum": 169,
+        "error_rate_pct": 11.39
+      },
+      {
+        "bucket": "13-22 từ",
+        "count": 902,
+        "sum": 111,
+        "error_rate_pct": 12.31
+      },
+      {
+        "bucket": ">22 từ",
+        "count": 470,
+        "sum": 47,
+        "error_rate_pct": 10.0
+      }
+    ],
+    "by_confusion_pair": [
+      {
+        "Cặp lỗi": "Positive -> Negative",
+        "Số câu": 116
+      },
+      {
+        "Cặp lỗi": "Negative -> Positive",
+        "Số câu": 79
+      },
+      {
+        "Cặp lỗi": "Positive -> Neutral",
+        "Số câu": 60
+      },
+      {
+        "Cặp lỗi": "Negative -> Neutral",
+        "Số câu": 49
+      },
+      {
+        "Cặp lỗi": "Neutral -> Negative",
+        "Số câu": 44
+      },
+      {
+        "Cặp lỗi": "Neutral -> Positive",
+        "Số câu": 43
+      }
+    ],
+    "sample_errors": [
+      {
+        "test_idx": 0,
+        "sentence": "nói tiếng anh lưu loát .",
+        "true_label": "Positive",
+        "pred_label": "Neutral"
+      },
+      {
+        "test_idx": 6,
+        "sentence": "tính điểm thi đua các nhóm .",
+        "true_label": "Positive",
+        "pred_label": "Neutral"
+      },
+      {
+        "test_idx": 12,
+        "sentence": "trong trường macbook thầy số hai thì không có máy nào số một .",
+        "true_label": "Positive",
+        "pred_label": "Negative"
+      },
+      {
+        "test_idx": 27,
+        "sentence": "cách mà cô tiếp cận với sinh viên .",
+        "true_label": "Neutral",
+        "pred_label": "Positive"
+      },
+      {
+        "test_idx": 31,
+        "sentence": "phòng học thoáng mát , trang thiết bị đầy đủ .",
+        "true_label": "Positive",
+        "pred_label": "Negative"
+      }
+    ]
+  }
+}
