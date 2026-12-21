@@ -1,0 +1,206 @@
+{
+  "decision_tree_overfit": [
+    {
+      "max_depth": "5",
+      "Train Macro-F1": 0.4237,
+      "Val Macro-F1": 0.4271,
+      "Overfit Gap": -0.0034
+    },
+    {
+      "max_depth": "10",
+      "Train Macro-F1": 0.5675,
+      "Val Macro-F1": 0.5641,
+      "Overfit Gap": 0.0034
+    },
+    {
+      "max_depth": "20",
+      "Train Macro-F1": 0.6817,
+      "Val Macro-F1": 0.6343,
+      "Overfit Gap": 0.0474
+    },
+    {
+      "max_depth": "40",
+      "Train Macro-F1": 0.7819,
+      "Val Macro-F1": 0.6729,
+      "Overfit Gap": 0.1089
+    },
+    {
+      "max_depth": "None (Full)",
+      "Train Macro-F1": 0.998,
+      "Val Macro-F1": 0.6989,
+      "Overfit Gap": 0.2991
+    }
+  ],
+  "feature_comparison": [
+    {
+      "Đặc trưng": "Sparse TF-IDF (20,000d)",
+      "Val Macro-F1": 0.7472,
+      "Val Acc": 0.8869,
+      "F1 (Neu)": 0.4255
+    },
+    {
+      "Đặc trưng": "Dense LSA (SVD 150d)",
+      "Val Macro-F1": 0.6726,
+      "Val Acc": 0.8566,
+      "F1 (Neu)": 0.268
+    },
+    {
+      "Đặc trưng": "Dense Word2Vec (100d)",
+      "Val Macro-F1": 0.6831,
+      "Val Acc": 0.8749,
+      "F1 (Neu)": 0.2637
+    }
+  ],
+  "rf_ablation": [
+    {
+      "Cấu hình Bagging": "1. RF(250, 20k, gini, balanced) [Baseline]",
+      "Val Macro-F1": 0.7143,
+      "Val Acc": 0.8484,
+      "F1 (Neu)": 0.375
+    },
+    {
+      "Cấu hình Bagging": "2. RF(250, 20k, entropy, balanced)",
+      "Val Macro-F1": 0.7308,
+      "Val Acc": 0.8566,
+      "F1 (Neu)": 0.4147
+    },
+    {
+      "Cấu hình Bagging": "3. RF(250, Chi2-3k, entropy, max_f=0.05, cw=3.5)",
+      "Val Macro-F1": 0.7669,
+      "Val Acc": 0.897,
+      "F1 (Neu)": 0.4658
+    },
+    {
+      "Cấu hình Bagging": "4. ExtraTrees(250, Chi2-3k, leaf=2, cw=3.5)",
+      "Val Macro-F1": 0.7262,
+      "Val Acc": 0.8964,
+      "F1 (Neu)": 0.3495
+    }
+  ],
+  "xgboost_weight_tuning": [
+    {
+      "Trọng số": "Balanced (8.3x)",
+      "max_depth": 4,
+      "Val Macro-F1": 0.7319,
+      "Val Acc": 0.8604,
+      "F1 (Neu)": 0.3923
+    },
+    {
+      "Trọng số": "Balanced (8.3x)",
+      "max_depth": 6,
+      "Val Macro-F1": 0.7521,
+      "Val Acc": 0.8781,
+      "F1 (Neu)": 0.4317
+    },
+    {
+      "Trọng số": "Dampened sqrt (2.88x)",
+      "max_depth": 4,
+      "Val Macro-F1": 0.7755,
+      "Val Acc": 0.9002,
+      "F1 (Neu)": 0.4815
+    },
+    {
+      "Trọng số": "Dampened sqrt (2.88x)",
+      "max_depth": 6,
+      "Val Macro-F1": 0.7849,
+      "Val Acc": 0.9078,
+      "F1 (Neu)": 0.4968
+    },
+    {
+      "Trọng số": "Dampened sqrt + lossguide (leaves=31, L2)",
+      "max_depth": 6,
+      "Val Macro-F1": 0.796,
+      "Val Acc": 0.9128,
+      "F1 (Neu)": 0.5223
+    }
+  ],
+  "best_xgb": {
+    "max_depth": 6,
+    "weight_strategy": "Dampened sqrt + lossguide (leaves=31, L2)",
+    "grow_policy": "lossguide"
+  },
+  "cv_summary": {
+    "RandomForest": {
+      "mean": 0.7349,
+      "std": 0.0223
+    },
+    "XGBoost": {
+      "mean": 0.7514,
+      "std": 0.0123
+    }
+  },
+  "test_results": [
+    {
+      "model_name": "RandomForest",
+      "split": "test",
+      "timestamp": "2026-12-19T09:52:43",
+      "num_samples": 3166,
+      "accuracy": 0.8724,
+      "macro_f1": 0.732,
+      "weighted_f1": 0.8703,
+      "f1_negative": 0.8922,
+      "f1_neutral": 0.4039,
+      "f1_positive": 0.9,
+      "confusion_matrix": [
+        [
+          1274,
+          33,
+          102
+        ],
+        [
+          54,
+          62,
+          51
+        ],
+        [
+          119,
+          45,
+          1426
+        ]
+      ],
+      "figure_path": "reports\\figures\\cm_test_randomforest.png",
+      "family": "Bagging (Chi2-3k + Entropy)",
+      "member": "TV5",
+      "cv_macro_f1_mean": 0.7349,
+      "cv_macro_f1_std": 0.0223,
+      "train_time_sec": 1.78,
+      "latency_ms_per_sent": 0.0638
+    },
+    {
+      "model_name": "XGBoost",
+      "split": "test",
+      "timestamp": "2026-12-19T09:53:14",
+      "num_samples": 3166,
+      "accuracy": 0.8765,
+      "macro_f1": 0.751,
+      "weighted_f1": 0.8781,
+      "f1_negative": 0.8989,
+      "f1_neutral": 0.4494,
+      "f1_positive": 0.9047,
+      "confusion_matrix": [
+        [
+          1281,
+          49,
+          79
+        ],
+        [
+          44,
+          80,
+          43
+        ],
+        [
+          116,
+          60,
+          1414
+        ]
+      ],
+      "figure_path": "reports\\figures\\cm_test_xgboost.png",
+      "family": "Boosting (Lossguide + L2 + Dampened)",
+      "member": "TV5",
+      "cv_macro_f1_mean": 0.7514,
+      "cv_macro_f1_std": 0.0123,
+      "train_time_sec": 30.57,
+      "latency_ms_per_sent": 0.0644
+    }
+  ]
+}
